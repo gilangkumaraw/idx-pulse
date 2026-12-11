@@ -1,6 +1,7 @@
 """
-Pengambil data historis saham IDX (BEI) via Yahoo Finance Chart API (.JK)
-dengan cache memori (TTL 5 menit) dan fallback simulasi realistis jika offline.
+Pengambil data historis & intraday saham IDX (BEI) via Yahoo Finance Chart API (.JK)
+dengan cache adaptif (25 detik untuk intraday, 5 menit untuk harian),
+status jam bursa BEI (WIB), dan fallback simulasi realistis jika offline.
 """
 
 from __future__ import annotations
@@ -12,6 +13,8 @@ import threading
 import time
 from typing import Any, Dict, List, Optional, Tuple
 import requests
+
+WIB_TZ = dt.timezone(dt.timedelta(hours=7))
 
 IDX_PRESETS: List[Dict[str, Any]] = [
     {"ticker": "BBCA", "name": "Bank Central Asia Tbk", "sector": "Perbankan", "base_price": 9850},
@@ -38,16 +41,19 @@ IDX_PRESETS: List[Dict[str, Any]] = [
 
 PRESET_MAP: Dict[str, Dict[str, Any]] = {item["ticker"]: item for item in IDX_PRESETS}
 
-RANGE_TO_DAYS: Dict[str, int] = {
-    "3mo": 95,
-    "6mo": 185,
-    "1y": 370,
-    "2y": 730,
+# Konfigurasi tiap range: (yahoo_range, interval, is_intraday, cache_ttl_sec, sim_bars)
+RANGE_CONFIG: Dict[str, Dict[str, Any]] = {
+    "1d":  {"yf_range": "5d",  "interval": "5m",  "is_intraday": True,  "ttl": 25,  "sim_bars": 80,  "label": "Intraday 5m"},
+    "5d":  {"yf_range": "5d",  "interval": "15m", "is_intraday": True,  "ttl": 30,  "sim_bars": 110, "label": "5 Hari (15m)"},
+    "1mo": {"yf_range": "1mo", "interval": "1h",  "is_intraday": True,  "ttl": 60,  "sim_bars": 120, "label": "1 Bulan (1 Jam)"},
+    "3mo": {"yf_range": "3mo", "interval": "1d",  "is_intraday": False, "ttl": 300, "sim_bars": 95,  "label": "3 Bulan (1D)"},
+    "6mo": {"yf_range": "6mo", "interval": "1d",  "is_intraday": False, "ttl": 300, "sim_bars": 185, "label": "6 Bulan (1D)"},
+    "1y":  {"yf_range": "1y",  "interval": "1d",  "is_intraday": False, "ttl": 300, "sim_bars": 370, "label": "1 Tahun (1D)"},
+    "2y":  {"yf_range": "2y",  "interval": "1d",  "is_intraday": False, "ttl": 300, "sim_bars": 730, "label": "2 Tahun (1D)"},
 }
 
 _CACHE_LOCK = threading.Lock()
 _CACHE: Dict[Tuple[str, str], Tuple[float, Dict[str, Any]]] = {}
-CACHE_TTL_SECONDS = 300  # 5 menit
 
 _HEADERS = {
     "User-Agent": (
@@ -57,6 +63,32 @@ _HEADERS = {
     ),
     "Accept": "application/json",
 }
+
+
+def get_idx_market_status() -> Dict[str, Any]:
+    """Menentukan status jam bursa BEI (WIB / UTC+7)."""
+    now = dt.datetime.now(WIB_TZ)
+    wd = now.weekday()  # 0=Senin .. 6=Minggu
+    hm = now.hour * 60 + now.minute
+    time_str = now.strftime("%H:%M:%S WIB")
+
+    if wd >= 5:
+        return {"is_open": False, "session": "closed", "label": "Bursa Tutup (Akhir Pekan)", "wib_time": time_str}
+
+    # Senin-Kamis: Sesi 1 09:00-12:00, Istirahat 12:00-13:30, Sesi 2 13:30-16:00
+    # Jumat: Sesi 1 09:00-11:30, Istirahat 11:30-14:00, Sesi 2 14:00-16:00
+    s1_start = 9 * 60
+    s1_end = (11 * 60 + 30) if wd == 4 else (12 * 60)
+    s2_start = (14 * 60) if wd == 4 else (13 * 60 + 30)
+    s2_end = 16 * 60
+
+    if s1_start <= hm < s1_end:
+        return {"is_open": True, "session": "sesi_1", "label": "Bursa Buka • Sesi 1", "wib_time": time_str}
+    if s1_end <= hm < s2_start:
+        return {"is_open": False, "session": "break", "label": "Istirahat Siang BEI", "wib_time": time_str}
+    if s2_start <= hm <= s2_end:
+        return {"is_open": True, "session": "sesi_2", "label": "Bursa Buka • Sesi 2", "wib_time": time_str}
+    return {"is_open": False, "session": "closed", "label": "Bursa Tutup", "wib_time": time_str}
 
 
 def normalize_idx_ticker(raw: str) -> Tuple[str, str]:
@@ -88,20 +120,18 @@ def _round_idx_tick(price: float) -> float:
 
 def _generate_simulated_candles(clean_ticker: str, range_key: str) -> Dict[str, Any]:
     """
-    Generator data OHLCV realistis (deterministik per kode saham)
+    Generator data OHLCV realistis (mendukung intraday & harian)
     sebagai fallback otomatis ketika tidak ada koneksi internet / Yahoo Finance diblokir.
     """
+    cfg = RANGE_CONFIG.get(range_key, RANGE_CONFIG["1y"])
+    is_intraday = cfg["is_intraday"]
     preset = PRESET_MAP.get(clean_ticker)
     base_price = float(preset["base_price"]) if preset else 2500.0
     name = preset["name"] if preset else f"PT {clean_ticker} Tbk"
     sector = preset["sector"] if preset else "IDX Umum"
 
-    days_total = RANGE_TO_DAYS.get(range_key, 185)
-    seed_bytes = hashlib.sha256(f"{clean_ticker}-idx-sim".encode("utf-8")).digest()
-    seed_int = int.from_bytes(seed_bytes[:4], "big")
-
-    # LCG sederhana deterministik
-    state = seed_int
+    seed_bytes = hashlib.sha256(f"{clean_ticker}-{range_key}-idx-sim".encode("utf-8")).digest()
+    state = int.from_bytes(seed_bytes[:4], "big")
 
     def rand_unit() -> float:
         nonlocal state
@@ -113,48 +143,66 @@ def _generate_simulated_candles(clean_ticker: str, range_key: str) -> Dict[str, 
         u2 = rand_unit()
         return math.sqrt(-2.0 * math.log(u1)) * math.cos(2.0 * math.pi * u2)
 
-    # Buat tanggal hari kerja (Senin-Jumat)
-    today = dt.date.today()
-    dates: List[dt.date] = []
-    cur = today - dt.timedelta(days=days_total)
-    while cur <= today:
-        if cur.weekday() < 5:
-            dates.append(cur)
-        cur += dt.timedelta(days=1)
-
-    # Karakteristik tren dan volatilitas unik per saham
-    drift = (rand_unit() - 0.46) * 0.0012
-    vol = 0.013 + rand_unit() * 0.015
-    cycle_freq = 0.035 + rand_unit() * 0.04
+    drift = (rand_unit() - 0.46) * (0.0002 if is_intraday else 0.0012)
+    vol = (0.0035 if is_intraday else 0.014) + rand_unit() * (0.003 if is_intraday else 0.012)
+    cycle_freq = 0.08 if is_intraday else (0.035 + rand_unit() * 0.04)
     cycle_phase = rand_unit() * math.pi * 2.0
 
-    price = base_price * (0.88 + rand_unit() * 0.24)
+    price = base_price * (0.94 + rand_unit() * 0.12)
+    avg_vol = int((1_200_000 if is_intraday else 15_000_000) + rand_unit() * (4_000_000 if is_intraday else 55_000_000))
     candles: List[Dict[str, Any]] = []
-    avg_vol = int(12_000_000 + rand_unit() * 65_000_000)
 
-    for idx, d in enumerate(dates):
-        cycle = math.sin(idx * cycle_freq + cycle_phase) * vol * 0.35
-        mean_rev = math.log(base_price / max(50.0, price)) * 0.015
-        ret = drift + cycle + mean_rev + rand_norm() * vol
-        open_p = _round_idx_tick(price * (1.0 + rand_norm() * vol * 0.25))
-        close_p = _round_idx_tick(max(50.0, price * math.exp(ret)))
-        high_extra = abs(rand_norm()) * vol * 0.65
-        low_extra = abs(rand_norm()) * vol * 0.65
-        high_p = _round_idx_tick(max(open_p, close_p) * (1.0 + high_extra))
-        low_p = _round_idx_tick(max(50.0, min(open_p, close_p) * (1.0 - low_extra)))
+    if is_intraday:
+        step_min = 5 if cfg["interval"] == "5m" else (15 if cfg["interval"] == "15m" else 60)
+        n_bars = cfg["sim_bars"]
+        now_wib = dt.datetime.now(WIB_TZ).replace(second=0, microsecond=0)
+        start_ts = int((now_wib - dt.timedelta(minutes=step_min * n_bars)).timestamp()) + 7 * 3600
+        for idx in range(n_bars):
+            cycle = math.sin(idx * cycle_freq + cycle_phase) * vol * 0.35
+            mean_rev = math.log(base_price / max(50.0, price)) * 0.02
+            ret = drift + cycle + mean_rev + rand_norm() * vol
+            open_p = _round_idx_tick(price * (1.0 + rand_norm() * vol * 0.25))
+            close_p = _round_idx_tick(max(50.0, price * math.exp(ret)))
+            high_p = _round_idx_tick(max(open_p, close_p) * (1.0 + abs(rand_norm()) * vol * 0.6))
+            low_p = _round_idx_tick(max(50.0, min(open_p, close_p) * (1.0 - abs(rand_norm()) * vol * 0.6)))
+            volume = int(avg_vol * (0.6 + abs(ret) / vol * 0.7 + rand_unit() * 0.5))
+            candles.append({
+                "time": start_ts + idx * step_min * 60,
+                "open": open_p,
+                "high": high_p,
+                "low": low_p,
+                "close": close_p,
+                "volume": volume,
+            })
+            price = close_p
+    else:
+        days_total = cfg["sim_bars"]
+        today = dt.date.today()
+        dates: List[dt.date] = []
+        cur = today - dt.timedelta(days=days_total)
+        while cur <= today:
+            if cur.weekday() < 5:
+                dates.append(cur)
+            cur += dt.timedelta(days=1)
 
-        vol_mult = 0.65 + abs(ret) / vol * 0.8 + rand_unit() * 0.5
-        volume = int(avg_vol * vol_mult)
-
-        candles.append({
-            "time": d.isoformat(),
-            "open": open_p,
-            "high": high_p,
-            "low": low_p,
-            "close": close_p,
-            "volume": volume,
-        })
-        price = close_p
+        for idx, d in enumerate(dates):
+            cycle = math.sin(idx * cycle_freq + cycle_phase) * vol * 0.35
+            mean_rev = math.log(base_price / max(50.0, price)) * 0.015
+            ret = drift + cycle + mean_rev + rand_norm() * vol
+            open_p = _round_idx_tick(price * (1.0 + rand_norm() * vol * 0.25))
+            close_p = _round_idx_tick(max(50.0, price * math.exp(ret)))
+            high_p = _round_idx_tick(max(open_p, close_p) * (1.0 + abs(rand_norm()) * vol * 0.65))
+            low_p = _round_idx_tick(max(50.0, min(open_p, close_p) * (1.0 - abs(rand_norm()) * vol * 0.65)))
+            volume = int(avg_vol * (0.65 + abs(ret) / vol * 0.8 + rand_unit() * 0.5))
+            candles.append({
+                "time": d.isoformat(),
+                "open": open_p,
+                "high": high_p,
+                "low": low_p,
+                "close": close_p,
+                "volume": volume,
+            })
+            price = close_p
 
     return {
         "ticker": clean_ticker,
@@ -163,31 +211,41 @@ def _generate_simulated_candles(clean_ticker: str, range_key: str) -> Dict[str, 
         "sector": sector,
         "currency": "IDR",
         "exchange": "IDX",
+        "interval": cfg["interval"],
+        "is_intraday": is_intraday,
+        "range_label": cfg["label"],
+        "last_updated_wib": dt.datetime.now(WIB_TZ).strftime("%H:%M:%S WIB"),
+        "live_quote": None,
         "source": "simulated",
         "candles": candles,
     }
 
 
-def fetch_idx_candles(raw_ticker: str, range_key: str = "1y") -> Dict[str, Any]:
+def fetch_idx_candles(raw_ticker: str, range_key: str = "1y", force_refresh: bool = False) -> Dict[str, Any]:
     """
-    Mengambil data historis OHLCV harian saham IDX dari Yahoo Finance.
+    Mengambil data OHLCV (intraday 5m/15m/1h maupun harian 1d) saham IDX dari Yahoo Finance.
     Jika gagal (offline/timeout/error), otomatis memakai fallback simulasi.
     """
     clean_ticker, yahoo_symbol = normalize_idx_ticker(raw_ticker)
-    if range_key not in RANGE_TO_DAYS:
+    if range_key not in RANGE_CONFIG:
         range_key = "1y"
 
+    cfg = RANGE_CONFIG[range_key]
+    ttl = cfg["ttl"]
+    is_intraday = cfg["is_intraday"]
     cache_key = (yahoo_symbol, range_key)
     now = time.time()
-    with _CACHE_LOCK:
-        cached = _CACHE.get(cache_key)
-        if cached and (now - cached[0]) < CACHE_TTL_SECONDS:
-            return cached[1]
+
+    if not force_refresh:
+        with _CACHE_LOCK:
+            cached = _CACHE.get(cache_key)
+            if cached and (now - cached[0]) < ttl:
+                return cached[1]
 
     url = f"https://query1.finance.yahoo.com/v8/finance/chart/{yahoo_symbol}"
     params = {
-        "range": range_key,
-        "interval": "1d",
+        "range": cfg["yf_range"],
+        "interval": cfg["interval"],
         "includePrePost": "false",
         "events": "div,splits",
     }
@@ -214,7 +272,7 @@ def fetch_idx_candles(raw_ticker: str, range_key: str = "1y") -> Dict[str, Any]:
         volumes = quote.get("volume") or []
 
         candles: List[Dict[str, Any]] = []
-        seen_dates = set()
+        seen_keys = set()
         for i, ts in enumerate(timestamps):
             if i >= len(closes):
                 break
@@ -225,12 +283,18 @@ def fetch_idx_candles(raw_ticker: str, range_key: str = "1y") -> Dict[str, Any]:
             v = volumes[i] if i < len(volumes) else 0
             if None in (o, h, l, c) or c <= 0:
                 continue
-            date_str = dt.datetime.fromtimestamp(ts, tz=dt.timezone(dt.timedelta(hours=7))).strftime("%Y-%m-%d")
-            if date_str in seen_dates:
+
+            if is_intraday:
+                # Geser +7 jam agar sumbu waktu LightweightCharts tampil dalam WIB
+                time_val: Any = int(ts) + 7 * 3600
+            else:
+                time_val = dt.datetime.fromtimestamp(ts, tz=WIB_TZ).strftime("%Y-%m-%d")
+
+            if time_val in seen_keys:
                 continue
-            seen_dates.add(date_str)
+            seen_keys.add(time_val)
             candles.append({
-                "time": date_str,
+                "time": time_val,
                 "open": round(float(o), 2),
                 "high": round(float(h), 2),
                 "low": round(float(l), 2),
@@ -238,8 +302,28 @@ def fetch_idx_candles(raw_ticker: str, range_key: str = "1y") -> Dict[str, Any]:
                 "volume": int(v or 0),
             })
 
+        # Untuk mode 1d (5m), ambil maksimal 120 bar terakhir agar fokus ke sesi terbaru
+        if range_key == "1d" and len(candles) > 120:
+            candles = candles[-120:]
+
         if len(candles) < 15:
-            raise ValueError("Jumlah candle valid kurang dari 15 hari.")
+            raise ValueError("Jumlah candle valid kurang dari 15 bar.")
+
+        reg_price = meta.get("regularMarketPrice")
+        prev_close = meta.get("chartPreviousClose") or meta.get("previousClose")
+        live_quote = None
+        if reg_price and prev_close:
+            chg = round(float(reg_price) - float(prev_close), 2)
+            chg_pct = round((chg / float(prev_close)) * 100.0, 2) if float(prev_close) > 0 else 0.0
+            live_quote = {
+                "price": round(float(reg_price), 2),
+                "prev_close": round(float(prev_close), 2),
+                "change": chg,
+                "change_pct": chg_pct,
+                "day_high": meta.get("regularMarketDayHigh"),
+                "day_low": meta.get("regularMarketDayLow"),
+                "day_volume": meta.get("regularMarketVolume"),
+            }
 
         preset = PRESET_MAP.get(clean_ticker)
         result = {
@@ -249,6 +333,11 @@ def fetch_idx_candles(raw_ticker: str, range_key: str = "1y") -> Dict[str, Any]:
             "sector": (preset["sector"] if preset else "IDX"),
             "currency": meta.get("currency") or "IDR",
             "exchange": meta.get("exchangeName") or "IDX",
+            "interval": cfg["interval"],
+            "is_intraday": is_intraday,
+            "range_label": cfg["label"],
+            "last_updated_wib": dt.datetime.now(WIB_TZ).strftime("%H:%M:%S WIB"),
+            "live_quote": live_quote,
             "source": "yahoo_finance",
             "candles": candles,
         }

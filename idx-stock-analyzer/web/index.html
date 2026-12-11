@@ -38,6 +38,8 @@
           <button class="nav-tab active" data-tab="analyzer">Analisis Saham</button>
           <button class="nav-tab" data-tab="screener">Screener IDX</button>
         </div>
+        <span id="market-status-badge" class="market-badge closed">● BEI</span>
+        <button id="btn-autorefresh" class="auto-btn active" title="Segarkan otomatis setiap 30 detik">Auto 30d: ON</button>
         <span id="source-badge" class="source-badge">Memuat...</span>
       </div>
     </div>
@@ -57,6 +59,9 @@
           <button class="chip" data-ticker="ICBP">ICBP</button>
         </div>
         <div class="range-group" id="range-group">
+          <button class="range-btn intraday" data-range="1d" title="Intraday 5 menit">1H (5m)</button>
+          <button class="range-btn intraday" data-range="5d" title="Intraday 15 menit">5H (15m)</button>
+          <button class="range-btn intraday" data-range="1mo" title="Intraday 1 jam">1B (1j)</button>
           <button class="range-btn" data-range="3mo">3B</button>
           <button class="range-btn" data-range="6mo">6B</button>
           <button class="range-btn active" data-range="1y">1T</button>

@@ -4,6 +4,9 @@ const state = {
   ticker: "BBCA",
   range: "1y",
   chartMode: "custom", // "custom" | "tv"
+  autoRefresh: true,
+  countdown: 30,
+  timerId: null,
   data: null,
   screenerItems: [],
   screenerLoaded: false,
@@ -83,7 +86,7 @@ function ratingColorClass(label) {
   return "text-amber";
 }
 
-async function loadAnalysis(ticker, range) {
+async function loadAnalysis(ticker, range, forceRefresh = false) {
   state.ticker = ticker.toUpperCase().replace(/\.JK$/i, "");
   state.range = range;
   document.getElementById("ticker-input").value = state.ticker;
@@ -97,31 +100,53 @@ async function loadAnalysis(ticker, range) {
 
   showError("");
   try {
-    const res = await fetch(`/api/analyze?ticker=${encodeURIComponent(state.ticker)}&range=${encodeURIComponent(state.range)}`);
+    const refreshParam = forceRefresh ? "&refresh=1" : "";
+    const res = await fetch(
+      `/api/analyze?ticker=${encodeURIComponent(state.ticker)}&range=${encodeURIComponent(state.range)}${refreshParam}`
+    );
     const json = await res.json();
     if (!res.ok || json.error) {
       throw new Error(json.error || "Gagal mengambil data saham.");
     }
     state.data = json;
-    renderAnalysis(json);
+    state.countdown = 30;
+    renderAnalysis(json, forceRefresh);
   } catch (err) {
     showError(`Error: ${err.message}`);
   }
 }
 
-function renderAnalysis(data) {
-  const { meta, summary, support_resistance, reasons, risk_plan, tradingview } = data;
+function updateMarketStatus(ms) {
+  if (!ms) return;
+  const badge = document.getElementById("market-status-badge");
+  badge.textContent = `● ${ms.label}`;
+  badge.title = `Jam BEI: ${ms.wib_time}`;
+  badge.className = `market-badge ${ms.is_open ? "open" : ms.session === "break" ? "break" : "closed"}`;
+}
+
+function renderAnalysis(data, isSilentRefresh = false) {
+  const { meta, summary, support_resistance, reasons, risk_plan, tradingview, live_quote, market_status, local_consensus } = data;
   updateSourceBadge(meta.source);
+  updateMarketStatus(market_status);
 
   document.getElementById("stock-ticker").textContent = meta.ticker;
   document.getElementById("stock-name").textContent = `${meta.name} (${meta.tv_symbol || meta.yahoo_symbol})`;
   document.getElementById("stock-sector").textContent = meta.sector;
   document.getElementById("stock-trend").textContent = summary.trend;
 
-  // Jika TradingView live tersedia, tampilkan harga terbaru dari TradingView
-  const liveClose = tradingview && tradingview.close ? tradingview.close : summary.close;
-  const liveChg = tradingview && tradingview.change !== null ? tradingview.change : summary.change;
-  const liveChgPct = tradingview && tradingview.change_pct !== null ? tradingview.change_pct : summary.change_pct;
+  // Prioritas harga paling segar: TradingView live -> Yahoo regularMarketPrice -> candle terakhir
+  let liveClose = summary.close;
+  let liveChg = summary.change;
+  let liveChgPct = summary.change_pct;
+  if (tradingview && tradingview.close) {
+    liveClose = tradingview.close;
+    liveChg = tradingview.change !== null ? tradingview.change : summary.change;
+    liveChgPct = tradingview.change_pct !== null ? tradingview.change_pct : summary.change_pct;
+  } else if (live_quote && live_quote.price) {
+    liveClose = live_quote.price;
+    liveChg = live_quote.change;
+    liveChgPct = live_quote.change_pct;
+  }
   document.getElementById("stock-price").textContent = fmtIDR(liveClose);
 
   const chgEl = document.getElementById("stock-change");
@@ -129,7 +154,7 @@ function renderAnalysis(data) {
   chgEl.textContent = `${sign}${fmtIDR(liveChg)} (${sign}${fmtNum(liveChgPct, 2)}%)`;
   chgEl.className = `price-change mono ${liveChg >= 0 ? "text-emerald" : "text-rose"}`;
 
-  // Panel TradingView Consensus & Valuasi
+  // Panel Konsensus & Valuasi (TradingView live, atau fallback konsensus lokal bila scanner TV diblokir cloud)
   const tvPill = document.getElementById("tv-status-pill");
   const tvAll = document.getElementById("tv-rec-all");
   const tvMa = document.getElementById("tv-rec-ma");
@@ -146,15 +171,15 @@ function renderAnalysis(data) {
     document.getElementById("tv-per").textContent = tradingview.per !== null ? `${fmtNum(tradingview.per, 2)}x` : "-";
     document.getElementById("tv-pbv").textContent = tradingview.pbv !== null ? `${fmtNum(tradingview.pbv, 2)}x` : "-";
     document.getElementById("tv-mcap").textContent = fmtTrillion(tradingview.market_cap);
-  } else {
-    tvPill.textContent = "Offline";
+  } else if (local_consensus) {
+    tvPill.textContent = "Mesin IDX Pulse";
     tvPill.className = "pill-muted";
-    tvAll.textContent = "-";
-    tvAll.className = "mono";
-    tvMa.textContent = "-";
-    tvMa.className = "mono";
-    tvOsc.textContent = "-";
-    tvOsc.className = "mono";
+    tvAll.textContent = local_consensus.overall;
+    tvAll.className = `mono ${ratingColorClass(local_consensus.overall)}`;
+    tvMa.textContent = local_consensus.ma;
+    tvMa.className = `mono ${ratingColorClass(local_consensus.ma)}`;
+    tvOsc.textContent = local_consensus.osc;
+    tvOsc.className = `mono ${ratingColorClass(local_consensus.osc)}`;
     document.getElementById("tv-per").textContent = "-";
     document.getElementById("tv-pbv").textContent = "-";
     document.getElementById("tv-mcap").textContent = "-";
@@ -185,7 +210,7 @@ function renderAnalysis(data) {
   document.getElementById("macd-live-val").textContent =
     summary.macd !== null ? `MACD: ${fmtNum(summary.macd, 2)} | Sig: ${fmtNum(summary.macd_signal, 2)}` : "-";
   document.getElementById("chart-subtitle").textContent =
-    `Data Harian • ${data.candles.length} candle (${data.candles[0]?.time} s/d ${data.candles[data.candles.length - 1]?.time})`;
+    `${meta.range_label || meta.interval} • ${data.candles.length} candle • Update ${meta.last_updated_wib || ""}`;
 
   // Support & Resistance
   const resList = document.getElementById("resistance-list");
@@ -226,10 +251,19 @@ function renderAnalysis(data) {
     .join("");
 
   if (state.chartMode === "tv") {
-    renderTradingViewWidget(meta.tv_symbol || `IDX:${meta.ticker}`);
+    if (!isSilentRefresh) {
+      renderTradingViewWidget(meta.tv_symbol || `IDX:${meta.ticker}`);
+    }
   } else {
     renderCharts(data);
   }
+}
+
+function getTvInterval(rangeKey) {
+  if (rangeKey === "1d") return "5";
+  if (rangeKey === "5d") return "15";
+  if (rangeKey === "1mo") return "60";
+  return "D";
 }
 
 function renderTradingViewWidget(tvSymbol) {
@@ -242,7 +276,7 @@ function renderTradingViewWidget(tvSymbol) {
   new window.TradingView.widget({
     autosize: true,
     symbol: tvSymbol,
-    interval: "D",
+    interval: getTvInterval(state.range),
     timezone: "Asia/Jakarta",
     theme: "dark",
     style: "1",
@@ -337,7 +371,11 @@ function renderCharts(data) {
     },
     crosshair: { mode: window.LightweightCharts.CrosshairMode.Normal },
     rightPriceScale: { borderColor: "#22304a" },
-    timeScale: { borderColor: "#22304a", timeVisible: false },
+    timeScale: {
+      borderColor: "#22304a",
+      timeVisible: Boolean(data.meta?.is_intraday),
+      secondsVisible: false,
+    },
   };
 
   // 1. Main Candlestick + Overlays + Volume
@@ -652,5 +690,35 @@ window.addEventListener("resize", () => {
   }
 });
 
+// --- Auto-Refresh Timer (30 detik) ---
+function startAutoRefreshLoop() {
+  if (state.timerId) clearInterval(state.timerId);
+  const btn = document.getElementById("btn-autorefresh");
+  state.timerId = setInterval(() => {
+    if (!state.autoRefresh) return;
+    state.countdown -= 1;
+    if (state.countdown <= 0) {
+      state.countdown = 30;
+      if (document.getElementById("tab-analyzer").classList.contains("active")) {
+        loadAnalysis(state.ticker, state.range, true);
+      }
+    }
+    btn.textContent = `Auto ${state.countdown}d: ON`;
+  }, 1000);
+}
+
+document.getElementById("btn-autorefresh").addEventListener("click", () => {
+  state.autoRefresh = !state.autoRefresh;
+  const btn = document.getElementById("btn-autorefresh");
+  btn.classList.toggle("active", state.autoRefresh);
+  if (state.autoRefresh) {
+    state.countdown = 30;
+    btn.textContent = `Auto 30d: ON`;
+  } else {
+    btn.textContent = `Auto: OFF`;
+  }
+});
+
 // Init
 loadAnalysis("BBCA", "1y");
+startAutoRefreshLoop();

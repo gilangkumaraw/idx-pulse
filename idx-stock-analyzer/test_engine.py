@@ -86,6 +86,15 @@ class TestIDXAnalyzer(unittest.TestCase):
         self.assertEqual(parsed["per"], 22.4)
         self.assertEqual(parsed["pbv"], 4.6)
 
+    def test_intraday_modes(self):
+        for rk, expected_interval in [("1d", "5m"), ("5d", "15m"), ("1mo", "1h")]:
+            raw = fetch_idx_candles("BBCA", range_key=rk)
+            self.assertTrue(raw["is_intraday"])
+            self.assertEqual(raw["interval"], expected_interval)
+            self.assertIsInstance(raw["candles"][0]["time"], int)
+            res = analyze_ohlcv(raw["candles"])
+            self.assertGreater(res["summary"]["close"], 0)
+
 
 if __name__ == "__main__":
     unittest.main()

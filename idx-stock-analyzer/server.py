@@ -16,17 +16,58 @@ from typing import Any, Dict, List
 from urllib.parse import parse_qs, urlparse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-from engine.data_fetcher import IDX_PRESETS, fetch_idx_candles
+from engine.data_fetcher import IDX_PRESETS, fetch_idx_candles, get_idx_market_status
 from engine.indicators import analyze_ohlcv
 from engine.tradingview_scanner import fetch_tv_batch, fetch_tv_quote
 
 WEB_DIR = Path(__file__).resolve().parent / "web"
 
 
-def _analyze_one(ticker: str, range_key: str) -> Dict[str, Any]:
-    raw = fetch_idx_candles(ticker, range_key=range_key)
+def _compute_local_consensus(summary: Dict[str, Any]) -> Dict[str, str]:
+    """Ringkasan MA vs Oscillator dari mesin internal sebagai cadangan bila scanner TV diblokir."""
+    ma_score = 0
+    close_p = summary.get("close") or 0
+    if summary.get("ema20"):
+        ma_score += 1 if close_p > summary["ema20"] else -1
+    if summary.get("sma50"):
+        ma_score += 1 if close_p > summary["sma50"] else -1
+    if summary.get("sma200"):
+        ma_score += 1 if close_p > summary["sma200"] else -1
+
+    osc_score = 0
+    rsi_v = summary.get("rsi")
+    if rsi_v is not None:
+        if rsi_v < 35:
+            osc_score += 1
+        elif rsi_v > 65:
+            osc_score -= 1
+    macd_h = summary.get("macd_hist")
+    if macd_h is not None:
+        osc_score += 1 if macd_h > 0 else -1
+
+    def to_lbl(val: int) -> str:
+        if val >= 2:
+            return "STRONG BUY"
+        if val >= 1:
+            return "BUY"
+        if val <= -2:
+            return "STRONG SELL"
+        if val <= -1:
+            return "SELL"
+        return "NEUTRAL"
+
+    return {
+        "overall": summary.get("signal") or "NEUTRAL",
+        "ma": to_lbl(ma_score),
+        "osc": to_lbl(osc_score),
+    }
+
+
+def _analyze_one(ticker: str, range_key: str, force_refresh: bool = False) -> Dict[str, Any]:
+    raw = fetch_idx_candles(ticker, range_key=range_key, force_refresh=force_refresh)
     analysis = analyze_ohlcv(raw["candles"])
     tv = fetch_tv_quote(raw["ticker"])
+    market_status = get_idx_market_status()
 
     source = raw["source"]
     if tv is not None:
@@ -44,7 +85,14 @@ def _analyze_one(ticker: str, range_key: str) -> Dict[str, Any]:
             "source": source,
             "tv_live": tv is not None,
             "range": range_key,
+            "range_label": raw.get("range_label", range_key),
+            "interval": raw.get("interval", "1d"),
+            "is_intraday": raw.get("is_intraday", False),
+            "last_updated_wib": raw.get("last_updated_wib", market_status["wib_time"]),
         },
+        "market_status": market_status,
+        "live_quote": raw.get("live_quote"),
+        "local_consensus": _compute_local_consensus(analysis["summary"]),
         "tradingview": tv,
         **analysis,
     }
@@ -166,8 +214,9 @@ class StockAnalyzerHandler(BaseHTTPRequestHandler):
         if path == "/api/analyze":
             ticker = (qs.get("ticker", ["BBCA"])[0] or "BBCA").strip()
             range_key = (qs.get("range", ["1y"])[0] or "1y").strip()
+            force_refresh = (qs.get("refresh", ["0"])[0] or "0").strip() == "1"
             try:
-                result = _analyze_one(ticker, range_key)
+                result = _analyze_one(ticker, range_key, force_refresh=force_refresh)
                 self._send_json(result)
             except Exception as exc:
                 self._send_json({"error": str(exc)}, status=400)
