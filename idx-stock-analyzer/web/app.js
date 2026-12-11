@@ -470,20 +470,20 @@ function renderCharts(data) {
   // Supertrend ala TradingView (garis putus linebr + cloud fill transparan hijau/merah + panah BUY/SELL)
   if (document.getElementById("toggle-supertrend")?.checked) {
     const stUp = mainChart.addLineSeries({
-      color: "#089981",
-      lineWidth: 2,
+      color: "#00d684",
+      lineWidth: 2.5,
       priceLineVisible: false,
       lastValueVisible: true,
       crosshairMarkerVisible: true,
-      title: "ST+",
+      title: "ST BUY",
     });
     const stDn = mainChart.addLineSeries({
-      color: "#f23645",
-      lineWidth: 2,
+      color: "#ff2e4c",
+      lineWidth: 2.5,
       priceLineVisible: false,
       lastValueVisible: true,
       crosshairMarkerVisible: true,
-      title: "ST-",
+      title: "ST SELL",
     });
     stUp.setData(toBrokenLine(data.series.supertrend_up));
     stDn.setData(toBrokenLine(data.series.supertrend_down));
@@ -502,7 +502,7 @@ function renderCharts(data) {
         sigs.map((m) => ({
           time: m.time,
           position: m.type === "BUY" ? "belowBar" : "aboveBar",
-          color: m.type === "BUY" ? "#089981" : "#f23645",
+          color: m.type === "BUY" ? "#00d684" : "#ff2e4c",
           shape: m.type === "BUY" ? "arrowUp" : "arrowDown",
           text: m.type,
         }))
@@ -694,8 +694,8 @@ function createSupertrendCloudPrimitive(chart, series, data) {
       flush();
     };
 
-    drawRibbon(upArr, "rgba(8, 153, 129, 0.15)");
-    drawRibbon(dnArr, "rgba(242, 54, 69, 0.15)");
+    drawRibbon(upArr, "rgba(0, 214, 132, 0.16)");
+    drawRibbon(dnArr, "rgba(255, 46, 76, 0.22)");
   };
 
   const renderer = {
