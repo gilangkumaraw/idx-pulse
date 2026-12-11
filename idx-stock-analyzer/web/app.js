@@ -467,26 +467,37 @@ function renderCharts(data) {
       return v !== null && v !== undefined ? { time: t, value: v } : { time: t };
     });
 
-  // Supertrend ala TradingView (garis putus linebr + cloud fill transparan hijau/merah + panah BUY/SELL)
+  // Supertrend ala TradingView (garis putus linebr tipis tajam + cloud fill transparan hijau/merah + legend)
   if (document.getElementById("toggle-supertrend")?.checked) {
     const stUp = mainChart.addLineSeries({
-      color: "#00d684",
-      lineWidth: 2.5,
+      color: "#089981",
+      lineWidth: 1.8,
       priceLineVisible: false,
       lastValueVisible: true,
       crosshairMarkerVisible: true,
-      title: "ST BUY",
+      title: "",
     });
     const stDn = mainChart.addLineSeries({
-      color: "#ff2e4c",
-      lineWidth: 2.5,
+      color: "#f23645",
+      lineWidth: 1.8,
       priceLineVisible: false,
       lastValueVisible: true,
       crosshairMarkerVisible: true,
-      title: "ST SELL",
+      title: "",
     });
     stUp.setData(toBrokenLine(data.series.supertrend_up));
     stDn.setData(toBrokenLine(data.series.supertrend_down));
+
+    // Floating legend ala TradingView di pojok kiri atas chart
+    const stPeriod = document.getElementById("inp-st-period")?.value || 10;
+    const stMult = document.getElementById("inp-st-mult")?.value || 3;
+    const stVal = data.summary?.supertrend_val;
+    const stDir = data.summary?.supertrend_dir;
+    const legendEl = document.createElement("div");
+    legendEl.className = "chart-st-legend";
+    const valColor = stDir === "BULLISH" ? "#089981" : "#f23645";
+    legendEl.innerHTML = `<span>Supertrend ${stPeriod} ${stMult}</span><strong style="color:${valColor}">${stVal ? fmtIDR(stVal) : "-"}</strong>`;
+    mainEl.appendChild(legendEl);
 
     // Arsir cloud transparan antara bodyMiddle ((open+close)/2) dan garis Supertrend persis TradingView
     try {
@@ -496,17 +507,19 @@ function renderCharts(data) {
       }
     } catch {}
 
-    const sigs = data.series.supertrend_signals || [];
-    if (sigs.length) {
-      candleSeries.setMarkers(
-        sigs.map((m) => ({
-          time: m.time,
-          position: m.type === "BUY" ? "belowBar" : "aboveBar",
-          color: m.type === "BUY" ? "#00d684" : "#ff2e4c",
-          shape: m.type === "BUY" ? "arrowUp" : "arrowDown",
-          text: m.type,
-        }))
-      );
+    if (document.getElementById("toggle-st-markers")?.checked) {
+      const sigs = data.series.supertrend_signals || [];
+      if (sigs.length) {
+        candleSeries.setMarkers(
+          sigs.map((m) => ({
+            time: m.time,
+            position: m.type === "BUY" ? "belowBar" : "aboveBar",
+            color: m.type === "BUY" ? "#089981" : "#f23645",
+            shape: m.type === "BUY" ? "arrowUp" : "arrowDown",
+            text: m.type,
+          }))
+        );
+      }
     }
   }
   if (document.getElementById("toggle-vwap")?.checked) {
@@ -649,9 +662,11 @@ function createSupertrendCloudPrimitive(chart, series, data) {
   const candles = data.candles || [];
   const upArr = data.series?.supertrend_up || [];
   const dnArr = data.series?.supertrend_down || [];
+  let _chart = chart;
+  let _series = series;
 
-  const drawCloud = (ctx, hRatio, vRatio) => {
-    const ts = chart.timeScale();
+  const drawCloud = (ctx) => {
+    const ts = _chart.timeScale();
     const drawRibbon = (stArr, fillColor) => {
       let seg = [];
       const flush = () => {
@@ -661,12 +676,12 @@ function createSupertrendCloudPrimitive(chart, series, data) {
         }
         ctx.save();
         ctx.beginPath();
-        ctx.moveTo(seg[0].x * hRatio, seg[0].yMid * vRatio);
+        ctx.moveTo(seg[0].x, seg[0].yMid);
         for (let k = 1; k < seg.length; k++) {
-          ctx.lineTo(seg[k].x * hRatio, seg[k].yMid * vRatio);
+          ctx.lineTo(seg[k].x, seg[k].yMid);
         }
         for (let k = seg.length - 1; k >= 0; k--) {
-          ctx.lineTo(seg[k].x * hRatio, seg[k].ySt * vRatio);
+          ctx.lineTo(seg[k].x, seg[k].ySt);
         }
         ctx.closePath();
         ctx.fillStyle = fillColor;
@@ -683,8 +698,8 @@ function createSupertrendCloudPrimitive(chart, series, data) {
         }
         const x = ts.timeToCoordinate(candles[i].time);
         const bodyMid = (candles[i].open + candles[i].close) / 2;
-        const yMid = series.priceToCoordinate(bodyMid);
-        const ySt = series.priceToCoordinate(stVal);
+        const yMid = _series.priceToCoordinate(bodyMid);
+        const ySt = _series.priceToCoordinate(stVal);
         if (x === null || yMid === null || ySt === null) {
           flush();
           continue;
@@ -694,15 +709,24 @@ function createSupertrendCloudPrimitive(chart, series, data) {
       flush();
     };
 
-    drawRibbon(upArr, "rgba(0, 214, 132, 0.16)");
-    drawRibbon(dnArr, "rgba(255, 46, 76, 0.22)");
+    drawRibbon(upArr, "rgba(8, 153, 129, 0.17)");
+    drawRibbon(dnArr, "rgba(242, 54, 69, 0.20)");
   };
 
   const renderer = {
     draw(target) {
-      target.useBitmapCoordinateSpace((scope) => {
-        drawCloud(scope.context, scope.horizontalPixelRatio, scope.verticalPixelRatio);
-      });
+      if (typeof target.useMediaCoordinateSpace === "function") {
+        target.useMediaCoordinateSpace((scope) => {
+          drawCloud(scope.context);
+        });
+      } else {
+        target.useBitmapCoordinateSpace((scope) => {
+          scope.context.save();
+          scope.context.scale(scope.horizontalPixelRatio, scope.verticalPixelRatio);
+          drawCloud(scope.context);
+          scope.context.restore();
+        });
+      }
     },
   };
 
@@ -716,6 +740,12 @@ function createSupertrendCloudPrimitive(chart, series, data) {
   };
 
   return {
+    attached(param) {
+      if (param?.chart) _chart = param.chart;
+      if (param?.series) _series = param.series;
+    },
+    detached() {},
+    updateAllViews() {},
     paneViews() {
       return [paneView];
     },
@@ -1292,7 +1322,7 @@ document.querySelectorAll(".mode-btn").forEach((btn) => {
 });
 
 [
-  "toggle-supertrend", "toggle-vwap", "toggle-ichi", "toggle-ema9",
+  "toggle-supertrend", "toggle-st-markers", "toggle-vwap", "toggle-ichi", "toggle-ema9",
   "toggle-ema20", "toggle-sma50", "toggle-sma200", "toggle-cma", "toggle-bb", "toggle-sr",
 ].forEach((id) => {
   const el = document.getElementById(id);

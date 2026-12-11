@@ -568,6 +568,25 @@ body {
 .dot-orange { background: #fb923c; }
 .dot-lime { background: #a3e635; }
 .dot-white { background: #f8fafc; }
+.dot-rose { background: #f23645; }
+
+.chart-st-legend {
+  position: absolute;
+  top: 10px;
+  left: 12px;
+  z-index: 12;
+  pointer-events: none;
+  background: rgba(11, 18, 32, 0.78);
+  border: 1px solid rgba(34, 48, 74, 0.7);
+  border-radius: 6px;
+  padding: 4px 9px;
+  font-size: 12px;
+  font-family: "JetBrains Mono", monospace;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
 
 .chart-params-bar {
   display: flex;
