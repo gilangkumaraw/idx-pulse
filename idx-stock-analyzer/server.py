@@ -124,6 +124,7 @@ def _screener_item(preset: Dict[str, Any], range_key: str) -> Dict[str, Any]:
         "pbv": None,
         "market_cap": None,
         "tv_signal": None,
+        "factors": s.get("factors", {}),
     }
 
 
@@ -132,6 +133,25 @@ def _screener_from_tv(preset: Dict[str, Any], tv: Dict[str, Any]) -> Dict[str, A
     atr_v = tv.get("atr") or (close_p * 0.025)
     sup = round(max(50.0, close_p - 1.5 * atr_v), 0)
     res = round(close_p + 2.5 * atr_v, 0)
+    ema20 = tv.get("ema20")
+    sma50 = tv.get("sma50")
+    sma200 = tv.get("sma200")
+    macd_h = tv.get("macd_hist")
+    rsi_v = tv.get("rsi")
+    factors = {
+        "above_ema20": bool(ema20 is not None and close_p > ema20),
+        "above_sma50": bool(sma50 is not None and close_p > sma50),
+        "above_sma200": bool(sma200 is not None and close_p > sma200),
+        "golden_cross_20_50": bool(ema20 is not None and sma50 is not None and ema20 > sma50),
+        "macd_bullish": bool(macd_h is not None and macd_h > 0),
+        "macd_crossover": False,
+        "stoch_oversold": bool(rsi_v is not None and rsi_v < 30),
+        "stoch_overbought": bool(rsi_v is not None and rsi_v > 70),
+        "bb_near_lower": bool(rsi_v is not None and rsi_v < 35),
+        "bb_near_upper": bool(rsi_v is not None and rsi_v > 70),
+        "near_support": bool(close_p > 0 and ((close_p - sup) / close_p) <= 0.035),
+        "near_resistance": bool(close_p > 0 and ((res - close_p) / close_p) <= 0.035),
+    }
     return {
         "ticker": preset["ticker"],
         "name": preset["name"],
@@ -141,8 +161,8 @@ def _screener_from_tv(preset: Dict[str, Any], tv: Dict[str, Any]) -> Dict[str, A
         "change_pct": tv.get("change_pct") or 0.0,
         "volume": tv.get("volume") or 0,
         "rvol": tv.get("rvol") or 1.0,
-        "rsi": tv.get("rsi"),
-        "macd_hist": tv.get("macd_hist"),
+        "rsi": rsi_v,
+        "macd_hist": macd_h,
         "trend": tv.get("trend") or "Sideways",
         "score": tv.get("score") or 0,
         "signal": tv.get("recommend_label") or "NEUTRAL",
@@ -154,6 +174,7 @@ def _screener_from_tv(preset: Dict[str, Any], tv: Dict[str, Any]) -> Dict[str, A
         "pbv": tv.get("pbv"),
         "market_cap": tv.get("market_cap"),
         "tv_signal": tv.get("recommend_label"),
+        "factors": factors,
     }
 
 

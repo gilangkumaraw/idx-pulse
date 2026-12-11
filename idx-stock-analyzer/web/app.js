@@ -10,6 +10,8 @@ const state = {
   data: null,
   screenerItems: [],
   screenerLoaded: false,
+  sortKey: "score",
+  sortDir: "desc",
   charts: {
     main: null,
     rsi: null,
@@ -540,10 +542,10 @@ function renderCanvasFallback(container, data) {
   });
 }
 
-// --- Screener ---
+// --- Screener Multi-Faktor ---
 async function loadScreener() {
   const tbody = document.getElementById("screener-tbody");
-  tbody.innerHTML = `<tr><td colspan="12" class="loading-cell">Memindai 20 emiten IDX (TradingView Scanner)...</td></tr>`;
+  tbody.innerHTML = `<tr><td colspan="11" class="loading-cell">Memindai 30 emiten IDX secara paralel...</td></tr>`;
   try {
     const res = await fetch(`/api/screener?range=${encodeURIComponent(state.range)}`);
     const json = await res.json();
@@ -564,20 +566,137 @@ async function loadScreener() {
     }
     renderScreenerTable();
   } catch (err) {
-    tbody.innerHTML = `<tr><td colspan="12" class="loading-cell text-rose">Gagal memuat screener: ${err.message}</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="11" class="loading-cell text-rose">Gagal memuat screener: ${err.message}</td></tr>`;
   }
 }
 
+function getActiveFactorFilters() {
+  return {
+    sector: document.getElementById("screener-sector").value,
+    signal: document.getElementById("screener-signal").value,
+    ema20: document.getElementById("f-ema20").checked,
+    sma50: document.getElementById("f-sma50").checked,
+    sma200: document.getElementById("f-sma200").checked,
+    cross2050: document.getElementById("f-cross2050").checked,
+    rsiMode: document.getElementById("f-rsi").value,
+    macd: document.getElementById("f-macd").checked,
+    stochOs: document.getElementById("f-stoch-os").checked,
+    minRvol: parseFloat(document.getElementById("f-rvol").value) || 0,
+    bbMode: document.getElementById("f-bb").value,
+    nearSup: document.getElementById("f-near-sup").checked,
+    nearRes: document.getElementById("f-near-res").checked,
+  };
+}
+
+function resetFactorFilters(setAllPreset = true) {
+  document.getElementById("screener-sector").value = "ALL";
+  document.getElementById("screener-signal").value = "ALL";
+  ["f-ema20", "f-sma50", "f-sma200", "f-cross2050", "f-macd", "f-stoch-os", "f-near-sup", "f-near-res"].forEach(
+    (id) => (document.getElementById(id).checked = false)
+  );
+  document.getElementById("f-rsi").value = "ALL";
+  document.getElementById("f-rvol").value = "0";
+  document.getElementById("f-bb").value = "ALL";
+  if (setAllPreset) {
+    document.querySelectorAll(".preset-btn").forEach((b) => b.classList.toggle("active", b.dataset.preset === "all"));
+  }
+}
+
+function applyPreset(presetName) {
+  resetFactorFilters(false);
+  document.querySelectorAll(".preset-btn").forEach((b) => b.classList.toggle("active", b.dataset.preset === presetName));
+
+  if (presetName === "uptrend") {
+    document.getElementById("f-ema20").checked = true;
+    document.getElementById("f-sma50").checked = true;
+    document.getElementById("f-cross2050").checked = true;
+  } else if (presetName === "oversold") {
+    document.getElementById("f-rsi").value = "OVERSOLD";
+  } else if (presetName === "breakout") {
+    document.getElementById("f-ema20").checked = true;
+    document.getElementById("f-macd").checked = true;
+    document.getElementById("f-rvol").value = "1.5";
+  } else if (presetName === "support") {
+    document.getElementById("f-near-sup").checked = true;
+  } else if (presetName === "macd_mom") {
+    document.getElementById("f-macd").checked = true;
+    document.getElementById("f-rsi").value = "HEALTHY";
+  }
+  renderScreenerTable();
+}
+
+function buildFactorTags(item) {
+  const f = item.factors || {};
+  const tags = [];
+  if (f.above_ema20) tags.push(`<span class="ftag bull">&gt;EMA20</span>`);
+  if (f.golden_cross_20_50) tags.push(`<span class="ftag bull">20&gt;50</span>`);
+  if (f.above_sma200) tags.push(`<span class="ftag">&gt;SMA200</span>`);
+  if (f.macd_bullish) tags.push(`<span class="ftag bull">MACD+</span>`);
+  if (item.rsi !== null && item.rsi < 35) tags.push(`<span class="ftag warn">RSI OS</span>`);
+  if (item.rsi !== null && item.rsi > 70) tags.push(`<span class="ftag warn">RSI OB</span>`);
+  if ((item.rvol || 0) >= 1.5) tags.push(`<span class="ftag bull">VOL ${fmtNum(item.rvol, 1)}x</span>`);
+  if (f.near_support) tags.push(`<span class="ftag bull">Near S1</span>`);
+  if (f.near_resistance) tags.push(`<span class="ftag warn">Near R1</span>`);
+  if (f.bb_near_lower) tags.push(`<span class="ftag">Low BB</span>`);
+  if (!tags.length) tags.push(`<span class="small-muted">-</span>`);
+  return `<div class="factor-tags">${tags.slice(0, 5).join("")}</div>`;
+}
+
 function renderScreenerTable() {
-  const sector = document.getElementById("screener-sector").value;
-  const sigFilter = document.getElementById("screener-signal").value;
+  const flt = getActiveFactorFilters();
+
+  // Hitung jumlah filter aktif
+  let activeCount = 0;
+  if (flt.sector !== "ALL") activeCount++;
+  if (flt.signal !== "ALL") activeCount++;
+  if (flt.ema20) activeCount++;
+  if (flt.sma50) activeCount++;
+  if (flt.sma200) activeCount++;
+  if (flt.cross2050) activeCount++;
+  if (flt.rsiMode !== "ALL") activeCount++;
+  if (flt.macd) activeCount++;
+  if (flt.stochOs) activeCount++;
+  if (flt.minRvol > 0) activeCount++;
+  if (flt.bbMode !== "ALL") activeCount++;
+  if (flt.nearSup) activeCount++;
+  if (flt.nearRes) activeCount++;
+  document.getElementById("active-filter-count").textContent = `${activeCount} filter aktif`;
 
   const filtered = state.screenerItems.filter((item) => {
-    if (sector !== "ALL" && item.sector !== sector) return false;
-    if (sigFilter === "BULLISH" && !["BUY", "STRONG BUY"].includes(item.signal)) return false;
-    if (sigFilter === "NEUTRAL" && item.signal !== "NEUTRAL") return false;
-    if (sigFilter === "BEARISH" && !["SELL", "STRONG SELL"].includes(item.signal)) return false;
+    const f = item.factors || {};
+    if (flt.sector !== "ALL" && item.sector !== flt.sector) return false;
+    if (flt.signal === "BULLISH" && !["BUY", "STRONG BUY"].includes(item.signal)) return false;
+    if (flt.signal === "NEUTRAL" && item.signal !== "NEUTRAL") return false;
+    if (flt.signal === "BEARISH" && !["SELL", "STRONG SELL"].includes(item.signal)) return false;
+
+    if (flt.ema20 && !f.above_ema20) return false;
+    if (flt.sma50 && !f.above_sma50) return false;
+    if (flt.sma200 && !f.above_sma200) return false;
+    if (flt.cross2050 && !f.golden_cross_20_50) return false;
+
+    if (flt.rsiMode === "OVERSOLD" && !(item.rsi !== null && item.rsi < 35)) return false;
+    if (flt.rsiMode === "HEALTHY" && !(item.rsi !== null && item.rsi >= 45 && item.rsi <= 68)) return false;
+    if (flt.rsiMode === "OVERBOUGHT" && !(item.rsi !== null && item.rsi > 70)) return false;
+
+    if (flt.macd && !f.macd_bullish) return false;
+    if (flt.stochOs && !f.stoch_oversold) return false;
+    if (flt.minRvol > 0 && (item.rvol || 0) < flt.minRvol) return false;
+
+    if (flt.bbMode === "LOWER" && !f.bb_near_lower) return false;
+    if (flt.bbMode === "UPPER" && !f.bb_near_upper) return false;
+    if (flt.nearSup && !f.near_support) return false;
+    if (flt.nearRes && !f.near_resistance) return false;
+
     return true;
+  });
+
+  // Sortir
+  const dir = state.sortDir === "asc" ? 1 : -1;
+  filtered.sort((a, b) => {
+    const va = a[state.sortKey];
+    const vb = b[state.sortKey];
+    if (typeof va === "string") return va.localeCompare(vb) * dir;
+    return ((va ?? -999999) - (vb ?? -999999)) * dir;
   });
 
   document.getElementById("kpi-total").textContent = filtered.length;
@@ -587,7 +706,7 @@ function renderScreenerTable() {
 
   const tbody = document.getElementById("screener-tbody");
   if (!filtered.length) {
-    tbody.innerHTML = `<tr><td colspan="12" class="loading-cell">Tidak ada saham yang cocok dengan filter.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="11" class="loading-cell">Tidak ada saham yang memenuhi semua kombinasi filter tersebut. Coba kurangi beberapa centang filter atau klik <strong>Reset Filter</strong>.</td></tr>`;
     return;
   }
 
@@ -596,8 +715,6 @@ function renderScreenerTable() {
       const chgCls = item.change_pct >= 0 ? "text-emerald" : "text-rose";
       const sign = item.change_pct >= 0 ? "+" : "";
       const sCls = signalClass(item.signal);
-      const perStr = item.per !== null && item.per !== undefined ? `${fmtNum(item.per, 1)}x` : "-";
-      const pbvStr = item.pbv !== null && item.pbv !== undefined ? `${fmtNum(item.pbv, 2)}x` : "-";
       return `
         <tr data-ticker="${item.ticker}">
           <td class="mono"><strong>${item.ticker}</strong></td>
@@ -605,10 +722,9 @@ function renderScreenerTable() {
           <td><span class="pill-muted">${item.sector}</span></td>
           <td class="num mono">${fmtIDR(item.close)}</td>
           <td class="num mono ${chgCls}">${sign}${fmtNum(item.change_pct, 2)}%</td>
-          <td>${item.trend}</td>
           <td class="num mono">${item.rsi !== null ? fmtNum(item.rsi, 1) : "-"}</td>
           <td class="num mono">${fmtNum(item.rvol, 2)}x</td>
-          <td class="num mono">${perStr} / ${pbvStr}</td>
+          <td>${buildFactorTags(item)}</td>
           <td class="num mono">${fmtIDR(item.nearest_support)} / ${fmtIDR(item.nearest_resistance)}</td>
           <td class="num mono"><strong>${item.score > 0 ? "+" : ""}${item.score}</strong></td>
           <td><span class="signal-badge ${sCls}" style="padding:3px 9px;font-size:11px;">${item.signal}</span></td>
@@ -683,6 +799,37 @@ document.getElementById("calc-risk-pct").addEventListener("input", recalcLot);
 document.getElementById("screener-sector").addEventListener("change", renderScreenerTable);
 document.getElementById("screener-signal").addEventListener("change", renderScreenerTable);
 document.getElementById("btn-refresh-screener").addEventListener("click", loadScreener);
+document.getElementById("btn-reset-filters").addEventListener("click", () => {
+  resetFactorFilters(true);
+  renderScreenerTable();
+});
+
+document.querySelectorAll(".preset-btn").forEach((btn) => {
+  btn.addEventListener("click", () => applyPreset(btn.dataset.preset));
+});
+
+[
+  "f-ema20", "f-sma50", "f-sma200", "f-cross2050",
+  "f-rsi", "f-macd", "f-stoch-os", "f-rvol", "f-bb", "f-near-sup", "f-near-res",
+].forEach((id) => {
+  document.getElementById(id).addEventListener("change", () => {
+    document.querySelectorAll(".preset-btn").forEach((b) => b.classList.remove("active"));
+    renderScreenerTable();
+  });
+});
+
+document.querySelectorAll(".screener-table th.sortable").forEach((th) => {
+  th.addEventListener("click", () => {
+    const key = th.dataset.sort;
+    if (state.sortKey === key) {
+      state.sortDir = state.sortDir === "desc" ? "asc" : "desc";
+    } else {
+      state.sortKey = key;
+      state.sortDir = "desc";
+    }
+    renderScreenerTable();
+  });
+});
 
 window.addEventListener("resize", () => {
   if (state.data && document.getElementById("tab-analyzer").classList.contains("active")) {

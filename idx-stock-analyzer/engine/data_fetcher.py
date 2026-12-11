@@ -37,6 +37,16 @@ IDX_PRESETS: List[Dict[str, Any]] = [
     {"ticker": "BREN", "name": "Barito Renewables Energy Tbk", "sector": "Energi Terbarukan", "base_price": 7650},
     {"ticker": "SMGR", "name": "Semen Indonesia (Persero) Tbk", "sector": "Material Dasar", "base_price": 3850},
     {"ticker": "CPIN", "name": "Charoen Pokphand Indonesia Tbk", "sector": "Konsumer", "base_price": 4980},
+    {"ticker": "BRIS", "name": "Bank Syariah Indonesia Tbk", "sector": "Perbankan", "base_price": 2850},
+    {"ticker": "ISAT", "name": "Indosat Ooredoo Hutchison Tbk", "sector": "Telekomunikasi", "base_price": 2450},
+    {"ticker": "EXCL", "name": "XL Axiata Tbk", "sector": "Telekomunikasi", "base_price": 2280},
+    {"ticker": "INCO", "name": "Vale Indonesia Tbk", "sector": "Tambang & Mineral", "base_price": 3650},
+    {"ticker": "MEDC", "name": "Medco Energi Internasional Tbk", "sector": "Energi", "base_price": 1280},
+    {"ticker": "AKRA", "name": "AKR Corporindo Tbk", "sector": "Energi", "base_price": 1360},
+    {"ticker": "MAPI", "name": "Mitra Adiperkasa Tbk", "sector": "Konsumer", "base_price": 1480},
+    {"ticker": "ACES", "name": "Aspirasi Hidup Indonesia Tbk", "sector": "Konsumer", "base_price": 820},
+    {"ticker": "JSMR", "name": "Jasa Marga (Persero) Tbk", "sector": "Infrastruktur", "base_price": 4520},
+    {"ticker": "HRUM", "name": "Harum Energy Tbk", "sector": "Tambang & Mineral", "base_price": 1150},
 ]
 
 PRESET_MAP: Dict[str, Dict[str, Any]] = {item["ticker"]: item for item in IDX_PRESETS}
