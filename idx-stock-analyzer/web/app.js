@@ -1183,10 +1183,10 @@ async function loadScreener() {
   let offset = 0;
   let scannedTotal = 0;
   let totalUniverse = 0;
-  const batchLimit = 45;
+  const batchLimit = 15; // Batch kecil & cepat (~1-2 detik/request, anti-timeout di Render)
 
-  try {
-    while (myToken === state.scanToken) {
+  const fetchBatchSafe = async (curOffset) => {
+    for (let attempt = 0; attempt < 2; attempt++) {
       const res = await fetch("/api/screener/custom", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -1195,14 +1195,33 @@ async function loadScreener() {
           universe,
           sector,
           signal,
-          offset,
+          offset: curOffset,
           limit: batchLimit,
           rules: state.customRules,
         }),
       });
-      const json = await res.json();
+      const rawText = await res.text();
+      let parsed = null;
+      try {
+        parsed = JSON.parse(rawText);
+      } catch {
+        parsed = null;
+      }
+      if (res.ok && parsed && !parsed.error) {
+        return parsed;
+      }
+      if (attempt === 0) {
+        await new Promise((r) => setTimeout(r, 700));
+      } else {
+        throw new Error(parsed?.error || `Server sibuk (HTTP ${res.status}), coba ulangi scan.`);
+      }
+    }
+  };
+
+  try {
+    while (myToken === state.scanToken) {
+      const json = await fetchBatchSafe(offset);
       if (myToken !== state.scanToken) return;
-      if (!res.ok || json.error) throw new Error(json.error || "Gagal menjalankan screener.");
 
       totalUniverse = json.total_universe || 0;
       scannedTotal += json.batch_scanned || 0;

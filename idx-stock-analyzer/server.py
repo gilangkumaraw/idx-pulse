@@ -12,6 +12,7 @@ import json
 import mimetypes
 import os
 from pathlib import Path
+import threading
 from typing import Any, Dict, List
 from urllib.parse import parse_qs, urlparse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -319,7 +320,7 @@ class StockAnalyzerHandler(BaseHTTPRequestHandler):
         batch_targets = full_pool[offset : offset + limit]
 
         all_rows: List[Dict[str, Any]] = []
-        with ThreadPoolExecutor(max_workers=10) as pool:
+        with ThreadPoolExecutor(max_workers=12) as pool:
             futures = [pool.submit(_custom_screener_item, p, range_key, rules) for p in batch_targets]
             for fut in as_completed(futures):
                 try:
@@ -470,6 +471,16 @@ class StockAnalyzerHandler(BaseHTTPRequestHandler):
         self.send_error(404, "Endpoint tidak ditemukan")
 
 
+def _prewarm_top45() -> None:
+    """Isi cache Top 45 bluechip di background saat server start agar Screener instan (<0.5s)."""
+    try:
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            for p in IDX_PRESETS[:45]:
+                pool.submit(fetch_idx_candles, p["ticker"], "1y")
+    except Exception:
+        pass
+
+
 def main() -> None:
     env_port = os.environ.get("PORT")
     default_host = "0.0.0.0" if env_port else "127.0.0.1"
@@ -479,6 +490,10 @@ def main() -> None:
     parser.add_argument("--host", default=default_host, help="Host bind (default: 0.0.0.0 di cloud, 127.0.0.1 lokal)")
     parser.add_argument("--port", type=int, default=default_port, help="Port server (default: env PORT atau 8080)")
     args = parser.parse_args()
+
+    # Pre-warm cache Top 45 di cloud agar Screener pertama kali langsung ngebut
+    if env_port:
+        threading.Thread(target=_prewarm_top45, daemon=True).start()
 
     server = ThreadingHTTPServer((args.host, args.port), StockAnalyzerHandler)
     print(f"IDX Stock Analyzer berjalan di http://{args.host}:{args.port}")
