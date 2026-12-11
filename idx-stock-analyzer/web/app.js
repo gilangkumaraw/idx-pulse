@@ -1486,6 +1486,112 @@ document.getElementById("btn-theme")?.addEventListener("click", () => {
   applyTheme(state.theme === "dark" ? "light" : "dark", true);
 });
 
+// --- Floating AI Stock Analyst Chat ---
+const chatState = {
+  history: [],
+  busy: false,
+};
+
+function formatChatMarkdown(raw) {
+  const esc = String(raw || "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
+  return esc
+    .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+    .replace(/_(.+?)_/g, "<em>$1</em>")
+    .replace(/\*(.+?)\*/g, "<em>$1</em>");
+}
+
+function appendChatBubble(role, text, isTyping = false) {
+  const box = document.getElementById("chat-messages");
+  const div = document.createElement("div");
+  div.className = `chat-msg ${role}${isTyping ? " typing" : ""}`;
+  div.innerHTML = isTyping ? text : formatChatMarkdown(text);
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+  return div;
+}
+
+async function sendChatMessage(text) {
+  const clean = (text || "").trim();
+  if (!clean || chatState.busy) return;
+
+  chatState.busy = true;
+  const input = document.getElementById("chat-input");
+  const sendBtn = document.getElementById("chat-send");
+  input.value = "";
+  sendBtn.disabled = true;
+
+  appendChatBubble("user", clean);
+  const typingEl = appendChatBubble("bot", "Sedang menganalisis data pasar live...", true);
+
+  try {
+    const res = await fetch("/api/chat", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        message: clean,
+        ticker: state.ticker,
+        range: state.range,
+        history: chatState.history.slice(-6),
+      }),
+    });
+    const json = await res.json();
+    typingEl.remove();
+    if (!res.ok || json.error) {
+      throw new Error(json.error || "Gagal memproses pesan.");
+    }
+    const reply = json.reply || "Maaf, saya belum bisa memproses pertanyaan tersebut.";
+    appendChatBubble("bot", reply);
+
+    const sub = document.getElementById("chat-mode-sub");
+    if (sub) {
+      sub.textContent = json.mode === "gemini" ? "Powered by Gemini AI • Data Live" : "Analis Teknikal Live BEI";
+    }
+
+    chatState.history.push({ role: "user", text: clean });
+    chatState.history.push({ role: "model", text: reply });
+  } catch (err) {
+    typingEl.remove();
+    appendChatBubble("bot", `Maaf, terjadi gangguan: ${err.message}`);
+  } finally {
+    chatState.busy = false;
+    sendBtn.disabled = false;
+    input.focus();
+  }
+}
+
+document.getElementById("chat-fab")?.addEventListener("click", () => {
+  const drawer = document.getElementById("chat-drawer");
+  drawer.classList.toggle("hidden");
+  if (!drawer.classList.contains("hidden")) {
+    document.getElementById("chat-input")?.focus();
+  }
+});
+
+document.getElementById("chat-close")?.addEventListener("click", () => {
+  document.getElementById("chat-drawer")?.classList.add("hidden");
+});
+
+document.getElementById("chat-clear")?.addEventListener("click", () => {
+  chatState.history = [];
+  const box = document.getElementById("chat-messages");
+  box.innerHTML = `<div class="chat-msg bot">Chat dibersihkan. Tanyakan analisis saham Indonesia apa saja!</div>`;
+});
+
+document.getElementById("chat-form")?.addEventListener("submit", (e) => {
+  e.preventDefault();
+  sendChatMessage(document.getElementById("chat-input")?.value || "");
+});
+
+document.querySelectorAll(".chat-chip").forEach((chip) => {
+  chip.addEventListener("click", () => {
+    const q = chip.dataset.q;
+    if (q) sendChatMessage(q);
+  });
+});
+
 // Init
 applyTheme((() => { try { return localStorage.getItem("idx_pulse_theme") || "dark"; } catch { return "dark"; } })(), false);
 ensureStocksLoaded();

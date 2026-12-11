@@ -16,6 +16,7 @@ from typing import Any, Dict, List
 from urllib.parse import parse_qs, urlparse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+from engine.ai_advisor import answer_stock_question
 from engine.custom_screener import evaluate_custom_rules
 from engine.data_fetcher import (
     IDX_ALL_STOCKS,
@@ -274,7 +275,7 @@ class StockAnalyzerHandler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:
         parsed = urlparse(self.path)
-        if parsed.path != "/api/screener/custom":
+        if parsed.path not in ("/api/screener/custom", "/api/chat"):
             self.send_error(404, "Endpoint tidak ditemukan")
             return
 
@@ -284,6 +285,23 @@ class StockAnalyzerHandler(BaseHTTPRequestHandler):
             payload = json.loads(raw_body.decode("utf-8") or "{}")
         except Exception as exc:
             self._send_json({"error": f"JSON tidak valid: {exc}"}, status=400)
+            return
+
+        if parsed.path == "/api/chat":
+            try:
+                msg = str(payload.get("message") or "").strip()
+                cur_ticker = str(payload.get("ticker") or "BBCA").strip()
+                range_key = str(payload.get("range") or "1y").strip()
+                history = payload.get("history") or []
+                result = answer_stock_question(
+                    message=msg,
+                    current_ticker=cur_ticker,
+                    range_key=range_key,
+                    history=history if isinstance(history, list) else [],
+                )
+                self._send_json(result)
+            except Exception as exc:
+                self._send_json({"error": str(exc)}, status=500)
             return
 
         range_key = str(payload.get("range") or "1y").strip()
@@ -355,7 +373,8 @@ class StockAnalyzerHandler(BaseHTTPRequestHandler):
         qs = parse_qs(parsed.query)
 
         if path == "/api/health":
-            self._send_json({"status": "ok", "service": "idx-stock-analyzer"})
+            ai_mode = "gemini" if os.environ.get("GEMINI_API_KEY", "").strip() else "local_analyst"
+            self._send_json({"status": "ok", "service": "idx-stock-analyzer", "ai_mode": ai_mode})
             return
 
         if path == "/api/stocks":
