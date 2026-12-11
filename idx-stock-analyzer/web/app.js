@@ -4,6 +4,7 @@ const state = {
   ticker: "BBCA",
   range: "1y",
   chartMode: "custom", // "custom" | "tv"
+  theme: "dark",       // "dark" | "light"
   autoRefresh: true,
   countdown: 30,
   timerId: null,
@@ -301,15 +302,16 @@ function renderTradingViewWidget(tvSymbol) {
     tvBox.innerHTML = `<div class="loading-cell">Widget TradingView memerlukan koneksi internet (s3.tradingview.com). Silakan kembali ke <strong>Grafik Custom</strong>.</div>`;
     return;
   }
+  const isLight = state.theme === "light";
   new window.TradingView.widget({
     autosize: true,
     symbol: tvSymbol,
     interval: getTvInterval(state.range),
     timezone: "Asia/Jakarta",
-    theme: "dark",
+    theme: isLight ? "light" : "dark",
     style: "1",
     locale: "id",
-    toolbar_bg: "#0b1220",
+    toolbar_bg: isLight ? "#f1f5f9" : "#0b1220",
     enable_publishing: false,
     allow_symbol_change: true,
     withdateranges: true,
@@ -393,21 +395,22 @@ function renderCharts(data) {
     return;
   }
 
+  const isLight = state.theme === "light";
   const commonOpts = {
     layout: {
-      background: { color: "#0b1220" },
-      textColor: "#94a3b8",
+      background: { color: isLight ? "#ffffff" : "#0b1220" },
+      textColor: isLight ? "#334155" : "#94a3b8",
       fontFamily: "JetBrains Mono, monospace",
       fontSize: 11,
     },
     grid: {
-      vertLines: { color: "rgba(34, 48, 74, 0.45)" },
-      horzLines: { color: "rgba(34, 48, 74, 0.45)" },
+      vertLines: { color: isLight ? "rgba(148, 163, 184, 0.25)" : "rgba(34, 48, 74, 0.45)" },
+      horzLines: { color: isLight ? "rgba(148, 163, 184, 0.25)" : "rgba(34, 48, 74, 0.45)" },
     },
     crosshair: { mode: window.LightweightCharts.CrosshairMode.Normal },
-    rightPriceScale: { borderColor: "#22304a" },
+    rightPriceScale: { borderColor: isLight ? "#cbd5e1" : "#22304a" },
     timeScale: {
-      borderColor: "#22304a",
+      borderColor: isLight ? "#cbd5e1" : "#22304a",
       timeVisible: Boolean(data.meta?.is_intraday),
       secondsVisible: false,
     },
@@ -627,7 +630,7 @@ function renderCharts(data) {
       height: adxEl.clientHeight,
     });
     state.charts.adx = adxChart;
-    const adxLine = adxChart.addLineSeries({ color: "#f8fafc", lineWidth: 2, priceLineVisible: false });
+    const adxLine = adxChart.addLineSeries({ color: isLight ? "#0f172a" : "#f8fafc", lineWidth: 2, priceLineVisible: false });
     const pdiLine = adxChart.addLineSeries({ color: "rgba(16, 185, 129, 0.7)", lineWidth: 1.3, priceLineVisible: false });
     const mdiLine = adxChart.addLineSeries({ color: "rgba(244, 63, 94, 0.7)", lineWidth: 1.3, priceLineVisible: false });
     adxLine.setData(toLine(data.series.adx));
@@ -1459,7 +1462,32 @@ document.getElementById("btn-autorefresh").addEventListener("click", () => {
   }
 });
 
+// --- Dark / Light Theme Switcher ---
+function applyTheme(theme, rerender = true) {
+  state.theme = theme === "light" ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", state.theme);
+  try {
+    localStorage.setItem("idx_pulse_theme", state.theme);
+  } catch {}
+  const btn = document.getElementById("btn-theme");
+  if (btn) {
+    btn.textContent = state.theme === "light" ? "☾ Dark" : "☀ Light";
+  }
+  if (rerender && state.data) {
+    if (state.chartMode === "tv") {
+      renderTradingViewWidget(state.data.meta?.tv_symbol || `IDX:${state.ticker}`);
+    } else {
+      renderCharts(state.data);
+    }
+  }
+}
+
+document.getElementById("btn-theme")?.addEventListener("click", () => {
+  applyTheme(state.theme === "dark" ? "light" : "dark", true);
+});
+
 // Init
+applyTheme((() => { try { return localStorage.getItem("idx_pulse_theme") || "dark"; } catch { return "dark"; } })(), false);
 ensureStocksLoaded();
 loadAnalysis("BBCA", "1y");
 startAutoRefreshLoop();
