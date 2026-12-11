@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IDX Pulse — Mesin Analisis Teknikal Saham BEI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css" />
+  <script src="https://unpkg.com/lightweight-charts@4.2.0/dist/lightweight-charts.standalone.production.js"></script>
+  <script src="https://s3.tradingview.com/tv.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-logo">IP</div>
+        <div>
+          <div class="brand-title">IDX Pulse</div>
+          <div class="brand-sub">Mesin Analisis Teknikal Saham BEI</div>
+        </div>
+      </div>
+
+      <form id="search-form" class="search-box">
+        <input
+          id="ticker-input"
+          type="text"
+          placeholder="Cari kode saham IDX (mis. BBCA, BBRI, TLKM)..."
+          autocomplete="off"
+          value="BBCA"
+        />
+        <button type="submit" class="btn-primary">Analisis</button>
+      </form>
+
+      <div class="topbar-right">
+        <div class="nav-tabs" role="tablist">
+          <button class="nav-tab active" data-tab="analyzer">Analisis Saham</button>
+          <button class="nav-tab" data-tab="screener">Screener IDX</button>
+        </div>
+        <span id="source-badge" class="source-badge">Memuat...</span>
+      </div>
+    </div>
+
+    <div class="quick-bar">
+      <div class="quick-bar-inner">
+        <div class="quick-chips" id="quick-chips">
+          <button class="chip active" data-ticker="BBCA">BBCA</button>
+          <button class="chip" data-ticker="BBRI">BBRI</button>
+          <button class="chip" data-ticker="BMRI">BMRI</button>
+          <button class="chip" data-ticker="TLKM">TLKM</button>
+          <button class="chip" data-ticker="ASII">ASII</button>
+          <button class="chip" data-ticker="ANTM">ANTM</button>
+          <button class="chip" data-ticker="ADRO">ADRO</button>
+          <button class="chip" data-ticker="BREN">BREN</button>
+          <button class="chip" data-ticker="GOTO">GOTO</button>
+          <button class="chip" data-ticker="ICBP">ICBP</button>
+        </div>
+        <div class="range-group" id="range-group">
+          <button class="range-btn" data-range="3mo">3B</button>
+          <button class="range-btn" data-range="6mo">6B</button>
+          <button class="range-btn active" data-range="1y">1T</button>
+          <button class="range-btn" data-range="2y">2T</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- TAB 1: ANALISIS SAHAM -->
+    <section id="tab-analyzer" class="tab-panel active">
+      <div id="error-banner" class="error-banner hidden"></div>
+
+      <!-- Stock Header Strip -->
+      <div class="card hero-card">
+        <div class="hero-left">
+          <div class="hero-title-row">
+            <h1 id="stock-ticker">BBCA</h1>
+            <span id="stock-sector" class="pill-muted">Perbankan</span>
+            <span id="stock-trend" class="pill-trend">Uptrend</span>
+          </div>
+          <div id="stock-name" class="stock-name">Bank Central Asia Tbk</div>
+        </div>
+
+        <div class="hero-price-block">
+          <div class="price-main">
+            <span class="currency">Rp</span>
+            <span id="stock-price" class="mono">-</span>
+          </div>
+          <div id="stock-change" class="price-change mono">-</div>
+        </div>
+
+        <div class="hero-stats">
+          <div class="stat-item">
+            <span class="stat-label">Volume / RVOL</span>
+            <span id="stat-volume" class="stat-val mono">-</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">Rentang Periode</span>
+            <span id="stat-range" class="stat-val mono">-</span>
+          </div>
+          <div class="stat-item">
+            <span class="stat-label">ATR (14)</span>
+            <span id="stat-atr" class="stat-val mono">-</span>
+          </div>
+        </div>
+
+        <div class="hero-signal">
+          <div id="signal-badge" class="signal-badge neutral">NEUTRAL</div>
+          <div id="signal-score" class="signal-score mono">Skor: 0 / 100</div>
+        </div>
+      </div>
+
+      <!-- Main Grid: Charts + Sidebar -->
+      <div class="workspace-grid">
+        <div class="charts-column">
+          <div class="card chart-card">
+            <div class="card-header">
+              <div class="chart-header-left">
+                <div>
+                  <h2 class="card-title">Grafik Candlestick & Indikator</h2>
+                  <span id="chart-subtitle" class="card-sub">Data Harian (1D)</span>
+                </div>
+                <div class="chart-mode-switch" role="tablist">
+                  <button class="mode-btn active" data-mode="custom">Grafik Custom</button>
+                  <button class="mode-btn" data-mode="tv">TradingView Chart</button>
+                </div>
+              </div>
+              <div id="custom-overlay-toggles" class="overlay-toggles">
+                <label class="toggle-pill"><input type="checkbox" id="toggle-ema20" checked /><span class="dot dot-cyan"></span>EMA 20</label>
+                <label class="toggle-pill"><input type="checkbox" id="toggle-sma50" checked /><span class="dot dot-amber"></span>SMA 50</label>
+                <label class="toggle-pill"><input type="checkbox" id="toggle-sma200" /><span class="dot dot-purple"></span>SMA 200</label>
+                <label class="toggle-pill"><input type="checkbox" id="toggle-bb" checked /><span class="dot dot-slate"></span>Bollinger</label>
+                <label class="toggle-pill"><input type="checkbox" id="toggle-sr" checked /><span class="dot dot-emerald"></span>S/R</label>
+              </div>
+            </div>
+            <div id="main-chart" class="chart-box main-chart-box"></div>
+            <div id="tv-widget-container" class="chart-box tv-chart-box hidden"></div>
+          </div>
+
+          <div class="subcharts-grid">
+            <div class="card chart-card">
+              <div class="card-header compact">
+                <h3 class="card-title">RSI (14)</h3>
+                <span id="rsi-live-val" class="mono small-badge">-</span>
+              </div>
+              <div id="rsi-chart" class="chart-box sub-chart-box"></div>
+            </div>
+
+            <div class="card chart-card">
+              <div class="card-header compact">
+                <h3 class="card-title">MACD (12, 26, 9)</h3>
+                <span id="macd-live-val" class="mono small-badge">-</span>
+              </div>
+              <div id="macd-chart" class="chart-box sub-chart-box"></div>
+            </div>
+          </div>
+        </div>
+
+        <aside class="sidebar-column">
+          <!-- Signal Gauge & Key Metrics -->
+          <div class="card">
+            <div class="card-header compact">
+              <h2 class="card-title">Skor Teknikal & Ringkasan</h2>
+              <span id="signal-id-label" class="small-muted">-</span>
+            </div>
+            <div class="gauge-wrap">
+              <div class="gauge-track">
+                <div id="gauge-marker" class="gauge-marker" style="left: 50%"></div>
+              </div>
+              <div class="gauge-labels">
+                <span>Strong Sell (-100)</span>
+                <span>Netral (0)</span>
+                <span>Strong Buy (+100)</span>
+              </div>
+            </div>
+            <div class="mini-metrics-grid">
+              <div class="mini-metric">
+                <span>RSI (14)</span>
+                <strong id="m-rsi" class="mono">-</strong>
+              </div>
+              <div class="mini-metric">
+                <span>Stoch %K/%D</span>
+                <strong id="m-stoch" class="mono">-</strong>
+              </div>
+              <div class="mini-metric">
+                <span>EMA 20</span>
+                <strong id="m-ema20" class="mono">-</strong>
+              </div>
+              <div class="mini-metric">
+                <span>SMA 50</span>
+                <strong id="m-sma50" class="mono">-</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- TradingView Consensus & Fundamental -->
+          <div class="card" id="tv-panel-card">
+            <div class="card-header compact">
+              <h2 class="card-title">Konsensus TradingView & Valuasi</h2>
+              <span id="tv-status-pill" class="pill-muted">Menunggu...</span>
+            </div>
+            <div class="tv-ratings-grid">
+              <div class="tv-rating-box">
+                <span class="stat-label">Ringkasan TV</span>
+                <strong id="tv-rec-all" class="mono">-</strong>
+              </div>
+              <div class="tv-rating-box">
+                <span class="stat-label">Moving Avg</span>
+                <strong id="tv-rec-ma" class="mono">-</strong>
+              </div>
+              <div class="tv-rating-box">
+                <span class="stat-label">Oscillators</span>
+                <strong id="tv-rec-osc" class="mono">-</strong>
+              </div>
+            </div>
+            <div class="mini-metrics-grid" style="margin-top: 8px;">
+              <div class="mini-metric">
+                <span>PER (TTM)</span>
+                <strong id="tv-per" class="mono">-</strong>
+              </div>
+              <div class="mini-metric">
+                <span>PBV</span>
+                <strong id="tv-pbv" class="mono">-</strong>
+              </div>
+              <div class="mini-metric" style="grid-column: span 2;">
+                <span>Market Cap</span>
+                <strong id="tv-mcap" class="mono">-</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Support & Resistance -->
+          <div class="card">
+            <div class="card-header compact">
+              <h2 class="card-title">Support & Resistance Otomatis</h2>
+            </div>
+            <div class="sr-grid">
+              <div>
+                <div class="sr-heading resistance">Resistance</div>
+                <ul id="resistance-list" class="sr-list mono"></ul>
+              </div>
+              <div>
+                <div class="sr-heading support">Support</div>
+                <ul id="support-list" class="sr-list mono"></ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- Risk Management & Lot Calculator -->
+          <div class="card">
+            <div class="card-header compact">
+              <h2 class="card-title">Rencana Risiko & Kalkulator Lot</h2>
+              <span id="rr-badge" class="pill-emerald mono">R:R -</span>
+            </div>
+            <div class="risk-levels">
+              <div class="risk-row">
+                <span>Area Entry</span>
+                <strong id="rk-entry" class="mono">-</strong>
+              </div>
+              <div class="risk-row">
+                <span>Stop Loss (ATR/Support)</span>
+                <strong id="rk-sl" class="mono text-rose">-</strong>
+              </div>
+              <div class="risk-row">
+                <span>Target TP 1</span>
+                <strong id="rk-tp1" class="mono text-emerald">-</strong>
+              </div>
+              <div class="risk-row">
+                <span>Target TP 2</span>
+                <strong id="rk-tp2" class="mono text-emerald">-</strong>
+              </div>
+            </div>
+
+            <div class="lot-calc">
+              <div class="calc-inputs">
+                <label>
+                  <span>Modal (Rp)</span>
+                  <input id="calc-capital" type="number" value="10000000" step="1000000" min="100000" />
+                </label>
+                <label>
+                  <span>Risiko Maks (%)</span>
+                  <input id="calc-risk-pct" type="number" value="2" step="0.5" min="0.5" max="10" />
+                </label>
+              </div>
+              <div class="calc-result">
+                <div>
+                  <span class="stat-label">Saran Pembelian</span>
+                  <strong id="calc-lots" class="mono">- Lot</strong>
+                </div>
+                <div>
+                  <span class="stat-label">Nilai Posisi</span>
+                  <strong id="calc-value" class="mono">Rp -</strong>
+                </div>
+                <div>
+                  <span class="stat-label">Maks Risiko</span>
+                  <strong id="calc-max-loss" class="mono text-rose">Rp -</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Signal Reasons -->
+          <div class="card">
+            <div class="card-header compact">
+              <h2 class="card-title">Bedah Sinyal Indikator</h2>
+            </div>
+            <ul id="reasons-list" class="reasons-list"></ul>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- TAB 2: SCREENER IDX -->
+    <section id="tab-screener" class="tab-panel">
+      <div class="card screener-toolbar">
+        <div>
+          <h2 class="card-title">Screener Saham Unggulan IDX (20 Emiten)</h2>
+          <p class="card-sub">Klik baris saham mana saja untuk membuka grafik & analisis lengkapnya.</p>
+        </div>
+        <div class="screener-controls">
+          <select id="screener-sector">
+            <option value="ALL">Semua Sektor</option>
+          </select>
+          <select id="screener-signal">
+            <option value="ALL">Semua Sinyal</option>
+            <option value="BULLISH">Buy / Strong Buy</option>
+            <option value="NEUTRAL">Netral</option>
+            <option value="BEARISH">Sell / Strong Sell</option>
+          </select>
+          <button id="btn-refresh-screener" class="btn-primary">Segarkan Scan</button>
+        </div>
+      </div>
+
+      <div class="kpi-strip">
+        <div class="card kpi-card">
+          <span class="stat-label">Total Emiten</span>
+          <strong id="kpi-total" class="mono">-</strong>
+        </div>
+        <div class="card kpi-card">
+          <span class="stat-label">Sinyal Bullish (Buy)</span>
+          <strong id="kpi-bullish" class="mono text-emerald">-</strong>
+        </div>
+        <div class="card kpi-card">
+          <span class="stat-label">Netral / Sideways</span>
+          <strong id="kpi-neutral" class="mono text-amber">-</strong>
+        </div>
+        <div class="card kpi-card">
+          <span class="stat-label">Sinyal Bearish (Sell)</span>
+          <strong id="kpi-bearish" class="mono text-rose">-</strong>
+        </div>
+      </div>
+
+      <div class="card table-card">
+        <div class="table-wrap">
+          <table class="screener-table">
+            <thead>
+              <tr>
+                <th>Kode</th>
+                <th>Nama Emiten</th>
+                <th>Sektor</th>
+                <th class="num">Harga (Rp)</th>
+                <th class="num">Harian</th>
+                <th>Tren</th>
+                <th class="num">RSI (14)</th>
+                <th class="num">RVOL</th>
+                <th class="num">PER / PBV</th>
+                <th class="num">Support / Resist</th>
+                <th class="num">Skor</th>
+                <th>Sinyal</th>
+              </tr>
+            </thead>
+            <tbody id="screener-tbody">
+              <tr><td colspan="12" class="loading-cell">Memindai saham IDX...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p>
+      <strong>Disclaimer:</strong> IDX Pulse adalah alat bantu analisis teknikal dan riset edukasi.
+      Sinyal otomatis yang ditampilkan bukan merupakan ajakan membeli/menjual saham atau nasihat investasi.
+    </p>
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>

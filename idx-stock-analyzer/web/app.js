@@ -1,0 +1,656 @@
+/* IDX Pulse — Frontend Dashboard Controller */
+
+const state = {
+  ticker: "BBCA",
+  range: "1y",
+  chartMode: "custom", // "custom" | "tv"
+  data: null,
+  screenerItems: [],
+  screenerLoaded: false,
+  charts: {
+    main: null,
+    rsi: null,
+    macd: null,
+  },
+};
+
+const fmtIDR = (n) => {
+  if (n === null || n === undefined || Number.isNaN(Number(n))) return "-";
+  return new Intl.NumberFormat("id-ID", { maximumFractionDigits: 0 }).format(Number(n));
+};
+
+const fmtNum = (n, digits = 2) => {
+  if (n === null || n === undefined || Number.isNaN(Number(n))) return "-";
+  return Number(n).toLocaleString("id-ID", {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  });
+};
+
+const fmtCompact = (n) => {
+  if (!n) return "0";
+  if (n >= 1e9) return (n / 1e9).toFixed(2) + "M";
+  if (n >= 1e6) return (n / 1e6).toFixed(2) + "Jt";
+  if (n >= 1e3) return (n / 1e3).toFixed(1) + "Rb";
+  return String(n);
+};
+
+function signalClass(sig) {
+  if (sig === "STRONG BUY" || sig === "BUY") return "bullish";
+  if (sig === "STRONG SELL" || sig === "SELL") return "bearish";
+  return "neutral";
+}
+
+function showError(msg) {
+  const el = document.getElementById("error-banner");
+  if (!msg) {
+    el.classList.add("hidden");
+    el.textContent = "";
+  } else {
+    el.textContent = msg;
+    el.classList.remove("hidden");
+  }
+}
+
+function updateSourceBadge(source) {
+  const badge = document.getElementById("source-badge");
+  if (source === "tradingview" || source === "tradingview+yahoo") {
+    badge.textContent = "Live: TradingView IDX";
+    badge.className = "source-badge live";
+  } else if (source === "tradingview+simulated") {
+    badge.textContent = "Live TV + Simulasi Candle";
+    badge.className = "source-badge live";
+  } else if (source === "yahoo_finance") {
+    badge.textContent = "Live: Yahoo Finance (.JK)";
+    badge.className = "source-badge live";
+  } else {
+    badge.textContent = "Mode Simulasi (Offline)";
+    badge.className = "source-badge sim";
+  }
+}
+
+const fmtTrillion = (n) => {
+  if (!n || Number.isNaN(Number(n))) return "-";
+  const v = Number(n);
+  if (v >= 1e12) return `Rp ${(v / 1e12).toFixed(2)} T`;
+  if (v >= 1e9) return `Rp ${(v / 1e9).toFixed(1)} M`;
+  return `Rp ${fmtIDR(v)}`;
+};
+
+function ratingColorClass(label) {
+  if (label === "STRONG BUY" || label === "BUY") return "text-emerald";
+  if (label === "STRONG SELL" || label === "SELL") return "text-rose";
+  return "text-amber";
+}
+
+async function loadAnalysis(ticker, range) {
+  state.ticker = ticker.toUpperCase().replace(/\.JK$/i, "");
+  state.range = range;
+  document.getElementById("ticker-input").value = state.ticker;
+
+  document.querySelectorAll(".chip").forEach((c) => {
+    c.classList.toggle("active", c.dataset.ticker === state.ticker);
+  });
+  document.querySelectorAll(".range-btn").forEach((b) => {
+    b.classList.toggle("active", b.dataset.range === state.range);
+  });
+
+  showError("");
+  try {
+    const res = await fetch(`/api/analyze?ticker=${encodeURIComponent(state.ticker)}&range=${encodeURIComponent(state.range)}`);
+    const json = await res.json();
+    if (!res.ok || json.error) {
+      throw new Error(json.error || "Gagal mengambil data saham.");
+    }
+    state.data = json;
+    renderAnalysis(json);
+  } catch (err) {
+    showError(`Error: ${err.message}`);
+  }
+}
+
+function renderAnalysis(data) {
+  const { meta, summary, support_resistance, reasons, risk_plan, tradingview } = data;
+  updateSourceBadge(meta.source);
+
+  document.getElementById("stock-ticker").textContent = meta.ticker;
+  document.getElementById("stock-name").textContent = `${meta.name} (${meta.tv_symbol || meta.yahoo_symbol})`;
+  document.getElementById("stock-sector").textContent = meta.sector;
+  document.getElementById("stock-trend").textContent = summary.trend;
+
+  // Jika TradingView live tersedia, tampilkan harga terbaru dari TradingView
+  const liveClose = tradingview && tradingview.close ? tradingview.close : summary.close;
+  const liveChg = tradingview && tradingview.change !== null ? tradingview.change : summary.change;
+  const liveChgPct = tradingview && tradingview.change_pct !== null ? tradingview.change_pct : summary.change_pct;
+  document.getElementById("stock-price").textContent = fmtIDR(liveClose);
+
+  const chgEl = document.getElementById("stock-change");
+  const sign = liveChg >= 0 ? "+" : "";
+  chgEl.textContent = `${sign}${fmtIDR(liveChg)} (${sign}${fmtNum(liveChgPct, 2)}%)`;
+  chgEl.className = `price-change mono ${liveChg >= 0 ? "text-emerald" : "text-rose"}`;
+
+  // Panel TradingView Consensus & Valuasi
+  const tvPill = document.getElementById("tv-status-pill");
+  const tvAll = document.getElementById("tv-rec-all");
+  const tvMa = document.getElementById("tv-rec-ma");
+  const tvOsc = document.getElementById("tv-rec-osc");
+  if (tradingview) {
+    tvPill.textContent = tradingview.tv_symbol || `IDX:${meta.ticker}`;
+    tvPill.className = "pill-emerald";
+    tvAll.textContent = tradingview.recommend_label || "-";
+    tvAll.className = `mono ${ratingColorClass(tradingview.recommend_label)}`;
+    tvMa.textContent = tradingview.recommend_ma_label || "-";
+    tvMa.className = `mono ${ratingColorClass(tradingview.recommend_ma_label)}`;
+    tvOsc.textContent = tradingview.recommend_osc_label || "-";
+    tvOsc.className = `mono ${ratingColorClass(tradingview.recommend_osc_label)}`;
+    document.getElementById("tv-per").textContent = tradingview.per !== null ? `${fmtNum(tradingview.per, 2)}x` : "-";
+    document.getElementById("tv-pbv").textContent = tradingview.pbv !== null ? `${fmtNum(tradingview.pbv, 2)}x` : "-";
+    document.getElementById("tv-mcap").textContent = fmtTrillion(tradingview.market_cap);
+  } else {
+    tvPill.textContent = "Offline";
+    tvPill.className = "pill-muted";
+    tvAll.textContent = "-";
+    tvAll.className = "mono";
+    tvMa.textContent = "-";
+    tvMa.className = "mono";
+    tvOsc.textContent = "-";
+    tvOsc.className = "mono";
+    document.getElementById("tv-per").textContent = "-";
+    document.getElementById("tv-pbv").textContent = "-";
+    document.getElementById("tv-mcap").textContent = "-";
+  }
+
+  document.getElementById("stat-volume").textContent = `${fmtCompact(summary.volume)} (${fmtNum(summary.rvol, 2)}x)`;
+  document.getElementById("stat-range").textContent = `Rp ${fmtIDR(summary.period_low)} - ${fmtIDR(summary.period_high)}`;
+  document.getElementById("stat-atr").textContent = `Rp ${fmtIDR(summary.atr)} (${fmtNum(summary.atr_pct, 2)}%)`;
+
+  const sigBadge = document.getElementById("signal-badge");
+  sigBadge.textContent = summary.signal;
+  sigBadge.className = `signal-badge ${signalClass(summary.signal)}`;
+  document.getElementById("signal-score").textContent = `Skor: ${summary.score > 0 ? "+" : ""}${summary.score} / 100`;
+  document.getElementById("signal-id-label").textContent = summary.signal_id;
+
+  // Gauge (-100..+100 -> 0%..100%)
+  const pct = Math.max(0, Math.min(100, ((summary.score + 100) / 200) * 100));
+  document.getElementById("gauge-marker").style.left = `${pct}%`;
+
+  // Mini metrics
+  document.getElementById("m-rsi").textContent = summary.rsi !== null ? fmtNum(summary.rsi, 1) : "-";
+  document.getElementById("m-stoch").textContent =
+    summary.stoch_k !== null ? `${fmtNum(summary.stoch_k, 0)} / ${fmtNum(summary.stoch_d, 0)}` : "-";
+  document.getElementById("m-ema20").textContent = summary.ema20 ? `Rp ${fmtIDR(summary.ema20)}` : "-";
+  document.getElementById("m-sma50").textContent = summary.sma50 ? `Rp ${fmtIDR(summary.sma50)}` : "-";
+
+  document.getElementById("rsi-live-val").textContent = summary.rsi !== null ? `RSI: ${fmtNum(summary.rsi, 2)}` : "-";
+  document.getElementById("macd-live-val").textContent =
+    summary.macd !== null ? `MACD: ${fmtNum(summary.macd, 2)} | Sig: ${fmtNum(summary.macd_signal, 2)}` : "-";
+  document.getElementById("chart-subtitle").textContent =
+    `Data Harian • ${data.candles.length} candle (${data.candles[0]?.time} s/d ${data.candles[data.candles.length - 1]?.time})`;
+
+  // Support & Resistance
+  const resList = document.getElementById("resistance-list");
+  resList.innerHTML = (support_resistance.resistance || []).length
+    ? support_resistance.resistance
+        .map((lv, i) => `<li><span>R${i + 1}</span><strong>Rp ${fmtIDR(lv)}</strong></li>`)
+        .join("")
+    : `<li><span class="small-muted">Belum terdeteksi</span></li>`;
+
+  const supList = document.getElementById("support-list");
+  supList.innerHTML = (support_resistance.support || []).length
+    ? support_resistance.support
+        .map((lv, i) => `<li><span>S${i + 1}</span><strong>Rp ${fmtIDR(lv)}</strong></li>`)
+        .join("")
+    : `<li><span class="small-muted">Belum terdeteksi</span></li>`;
+
+  // Risk Plan
+  document.getElementById("rr-badge").textContent = `R:R 1 : ${fmtNum(risk_plan.risk_reward, 2)}`;
+  document.getElementById("rk-entry").textContent = `Rp ${fmtIDR(risk_plan.entry)}`;
+  document.getElementById("rk-sl").textContent = `Rp ${fmtIDR(risk_plan.stop_loss)} (${fmtNum(risk_plan.stop_loss_pct, 2)}%)`;
+  document.getElementById("rk-tp1").textContent = `Rp ${fmtIDR(risk_plan.tp1)} (+${fmtNum(risk_plan.tp1_pct, 2)}%)`;
+  document.getElementById("rk-tp2").textContent = `Rp ${fmtIDR(risk_plan.tp2)} (+${fmtNum(risk_plan.tp2_pct, 2)}%)`;
+  recalcLot();
+
+  // Reasons
+  const reasonsEl = document.getElementById("reasons-list");
+  reasonsEl.innerHTML = reasons
+    .map(
+      (r) => `
+      <li class="reason-item ${r.bias}">
+        <div class="reason-head">
+          <span>${r.indicator}</span>
+          <span class="${r.bias === "bullish" ? "text-emerald" : r.bias === "bearish" ? "text-rose" : "text-amber"}">${r.bias.toUpperCase()}</span>
+        </div>
+        <div>${r.detail}</div>
+      </li>`
+    )
+    .join("");
+
+  if (state.chartMode === "tv") {
+    renderTradingViewWidget(meta.tv_symbol || `IDX:${meta.ticker}`);
+  } else {
+    renderCharts(data);
+  }
+}
+
+function renderTradingViewWidget(tvSymbol) {
+  const tvBox = document.getElementById("tv-widget-container");
+  tvBox.innerHTML = `<div id="tv-inner-widget" style="width:100%;height:100%;"></div>`;
+  if (typeof window.TradingView === "undefined") {
+    tvBox.innerHTML = `<div class="loading-cell">Widget TradingView memerlukan koneksi internet (s3.tradingview.com). Silakan kembali ke <strong>Grafik Custom</strong>.</div>`;
+    return;
+  }
+  new window.TradingView.widget({
+    autosize: true,
+    symbol: tvSymbol,
+    interval: "D",
+    timezone: "Asia/Jakarta",
+    theme: "dark",
+    style: "1",
+    locale: "id",
+    toolbar_bg: "#0b1220",
+    enable_publishing: false,
+    allow_symbol_change: true,
+    withdateranges: true,
+    hide_side_toolbar: false,
+    studies: ["MASimple@tv-basicstudies", "RSI@tv-basicstudies", "MACD@tv-basicstudies"],
+    container_id: "tv-inner-widget",
+  });
+}
+
+function setChartMode(mode) {
+  state.chartMode = mode;
+  document.querySelectorAll(".mode-btn").forEach((b) => {
+    b.classList.toggle("active", b.dataset.mode === mode);
+  });
+  const mainEl = document.getElementById("main-chart");
+  const tvEl = document.getElementById("tv-widget-container");
+  const togglesEl = document.getElementById("custom-overlay-toggles");
+
+  if (mode === "tv") {
+    mainEl.classList.add("hidden");
+    togglesEl.classList.add("hidden");
+    tvEl.classList.remove("hidden");
+    const sym = state.data?.meta?.tv_symbol || `IDX:${state.ticker}`;
+    renderTradingViewWidget(sym);
+  } else {
+    tvEl.classList.add("hidden");
+    mainEl.classList.remove("hidden");
+    togglesEl.classList.remove("hidden");
+    if (state.data) renderCharts(state.data);
+  }
+}
+
+function recalcLot() {
+  if (!state.data) return;
+  const rp = state.data.risk_plan;
+  const capital = Number(document.getElementById("calc-capital").value) || 0;
+  const riskPct = Number(document.getElementById("calc-risk-pct").value) || 2;
+  const riskBudget = capital * (riskPct / 100);
+  const riskPerShare = Math.max(1, rp.entry - rp.stop_loss);
+  const sharesByRisk = Math.floor(riskBudget / riskPerShare);
+  const maxSharesByCapital = Math.floor(capital / Math.max(1, rp.entry));
+  const finalShares = Math.min(sharesByRisk, maxSharesByCapital);
+  const lots = Math.floor(finalShares / 100); // 1 Lot BEI = 100 lembar
+  const positionVal = lots * 100 * rp.entry;
+  const estLoss = lots * 100 * riskPerShare;
+
+  document.getElementById("calc-lots").textContent = `${fmtIDR(lots)} Lot`;
+  document.getElementById("calc-value").textContent = `Rp ${fmtIDR(positionVal)}`;
+  document.getElementById("calc-max-loss").textContent = `Rp ${fmtIDR(estLoss)}`;
+}
+
+function destroyCharts() {
+  ["main", "rsi", "macd"].forEach((k) => {
+    if (state.charts[k]) {
+      state.charts[k].remove();
+      state.charts[k] = null;
+    }
+  });
+}
+
+function renderCharts(data) {
+  destroyCharts();
+  const mainEl = document.getElementById("main-chart");
+  const rsiEl = document.getElementById("rsi-chart");
+  const macdEl = document.getElementById("macd-chart");
+  mainEl.innerHTML = "";
+  rsiEl.innerHTML = "";
+  macdEl.innerHTML = "";
+
+  if (typeof window.LightweightCharts === "undefined") {
+    renderCanvasFallback(mainEl, data);
+    rsiEl.innerHTML = `<div class="loading-cell">Grafik RSI memerlukan LightweightCharts CDN (online). Nilai RSI saat ini: <strong>${fmtNum(data.summary.rsi, 2)}</strong></div>`;
+    macdEl.innerHTML = `<div class="loading-cell">Nilai MACD: <strong>${fmtNum(data.summary.macd, 2)}</strong> | Signal: <strong>${fmtNum(data.summary.macd_signal, 2)}</strong></div>`;
+    return;
+  }
+
+  const commonOpts = {
+    layout: {
+      background: { color: "#0b1220" },
+      textColor: "#94a3b8",
+      fontFamily: "JetBrains Mono, monospace",
+      fontSize: 11,
+    },
+    grid: {
+      vertLines: { color: "rgba(34, 48, 74, 0.45)" },
+      horzLines: { color: "rgba(34, 48, 74, 0.45)" },
+    },
+    crosshair: { mode: window.LightweightCharts.CrosshairMode.Normal },
+    rightPriceScale: { borderColor: "#22304a" },
+    timeScale: { borderColor: "#22304a", timeVisible: false },
+  };
+
+  // 1. Main Candlestick + Overlays + Volume
+  const mainChart = window.LightweightCharts.createChart(mainEl, {
+    ...commonOpts,
+    width: mainEl.clientWidth,
+    height: mainEl.clientHeight,
+  });
+  state.charts.main = mainChart;
+
+  const candleSeries = mainChart.addCandlestickSeries({
+    upColor: "#10b981",
+    downColor: "#f43f5e",
+    borderVisible: false,
+    wickUpColor: "#10b981",
+    wickDownColor: "#f43f5e",
+  });
+  candleSeries.setData(
+    data.candles.map((c) => ({
+      time: c.time,
+      open: c.open,
+      high: c.high,
+      low: c.low,
+      close: c.close,
+    }))
+  );
+
+  // Volume histogram
+  const volSeries = mainChart.addHistogramSeries({
+    priceFormat: { type: "volume" },
+    priceScaleId: "",
+  });
+  volSeries.priceScale().applyOptions({
+    scaleMargins: { top: 0.82, bottom: 0 },
+  });
+  volSeries.setData(
+    data.candles.map((c) => ({
+      time: c.time,
+      value: c.volume,
+      color: c.close >= c.open ? "rgba(16, 185, 129, 0.28)" : "rgba(244, 63, 94, 0.28)",
+    }))
+  );
+
+  const times = data.series.time;
+  const toLine = (arr) =>
+    times
+      .map((t, i) => (arr[i] !== null && arr[i] !== undefined ? { time: t, value: arr[i] } : null))
+      .filter(Boolean);
+
+  if (document.getElementById("toggle-ema20").checked) {
+    const s = mainChart.addLineSeries({ color: "#38bdf8", lineWidth: 1.8, priceLineVisible: false });
+    s.setData(toLine(data.series.ema20));
+  }
+  if (document.getElementById("toggle-sma50").checked) {
+    const s = mainChart.addLineSeries({ color: "#f59e0b", lineWidth: 1.8, priceLineVisible: false });
+    s.setData(toLine(data.series.sma50));
+  }
+  if (document.getElementById("toggle-sma200").checked) {
+    const s = mainChart.addLineSeries({ color: "#a78bfa", lineWidth: 1.8, priceLineVisible: false });
+    s.setData(toLine(data.series.sma200));
+  }
+  if (document.getElementById("toggle-bb").checked) {
+    const u = mainChart.addLineSeries({ color: "rgba(148, 163, 184, 0.5)", lineWidth: 1, lineStyle: 2, priceLineVisible: false });
+    const l = mainChart.addLineSeries({ color: "rgba(148, 163, 184, 0.5)", lineWidth: 1, lineStyle: 2, priceLineVisible: false });
+    u.setData(toLine(data.series.bb_upper));
+    l.setData(toLine(data.series.bb_lower));
+  }
+  if (document.getElementById("toggle-sr").checked) {
+    (data.support_resistance.support || []).forEach((lv, i) => {
+      candleSeries.createPriceLine({
+        price: lv,
+        color: "rgba(16, 185, 129, 0.7)",
+        lineWidth: 1,
+        lineStyle: 2,
+        axisLabelVisible: true,
+        title: `S${i + 1}`,
+      });
+    });
+    (data.support_resistance.resistance || []).forEach((lv, i) => {
+      candleSeries.createPriceLine({
+        price: lv,
+        color: "rgba(244, 63, 94, 0.7)",
+        lineWidth: 1,
+        lineStyle: 2,
+        axisLabelVisible: true,
+        title: `R${i + 1}`,
+      });
+    });
+  }
+  mainChart.timeScale().fitContent();
+
+  // 2. RSI Sub-chart
+  const rsiChart = window.LightweightCharts.createChart(rsiEl, {
+    ...commonOpts,
+    width: rsiEl.clientWidth,
+    height: rsiEl.clientHeight,
+  });
+  state.charts.rsi = rsiChart;
+  const rsiSeries = rsiChart.addLineSeries({ color: "#38bdf8", lineWidth: 2, priceLineVisible: false });
+  rsiSeries.setData(toLine(data.series.rsi));
+  rsiSeries.createPriceLine({ price: 70, color: "rgba(244, 63, 94, 0.5)", lineWidth: 1, lineStyle: 2, title: "OB" });
+  rsiSeries.createPriceLine({ price: 30, color: "rgba(16, 185, 129, 0.5)", lineWidth: 1, lineStyle: 2, title: "OS" });
+  rsiChart.timeScale().fitContent();
+
+  // 3. MACD Sub-chart
+  const macdChart = window.LightweightCharts.createChart(macdEl, {
+    ...commonOpts,
+    width: macdEl.clientWidth,
+    height: macdEl.clientHeight,
+  });
+  state.charts.macd = macdChart;
+  const histSeries = macdChart.addHistogramSeries({ priceLineVisible: false });
+  histSeries.setData(
+    times
+      .map((t, i) => {
+        const v = data.series.macd_hist[i];
+        if (v === null || v === undefined) return null;
+        return { time: t, value: v, color: v >= 0 ? "rgba(16, 185, 129, 0.65)" : "rgba(244, 63, 94, 0.65)" };
+      })
+      .filter(Boolean)
+  );
+  const macdLine = macdChart.addLineSeries({ color: "#38bdf8", lineWidth: 1.6, priceLineVisible: false });
+  macdLine.setData(toLine(data.series.macd));
+  const sigLine = macdChart.addLineSeries({ color: "#f59e0b", lineWidth: 1.6, priceLineVisible: false });
+  sigLine.setData(toLine(data.series.macd_signal));
+  macdChart.timeScale().fitContent();
+}
+
+function renderCanvasFallback(container, data) {
+  const canvas = document.createElement("canvas");
+  canvas.width = container.clientWidth || 760;
+  canvas.height = container.clientHeight || 420;
+  container.appendChild(canvas);
+  const ctx = canvas.getContext("2d");
+  const candles = data.candles.slice(-90);
+  const pad = 42;
+  const w = canvas.width - pad * 2;
+  const h = canvas.height - pad * 2;
+  const minP = Math.min(...candles.map((c) => c.low));
+  const maxP = Math.max(...candles.map((c) => c.high));
+  const span = Math.max(1, maxP - minP);
+
+  ctx.fillStyle = "#0b1220";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  const step = w / candles.length;
+  candles.forEach((c, i) => {
+    const x = pad + i * step + step * 0.5;
+    const yH = pad + ((maxP - c.high) / span) * h;
+    const yL = pad + ((maxP - c.low) / span) * h;
+    const yO = pad + ((maxP - c.open) / span) * h;
+    const yC = pad + ((maxP - c.close) / span) * h;
+    const up = c.close >= c.open;
+    ctx.strokeStyle = up ? "#10b981" : "#f43f5e";
+    ctx.fillStyle = up ? "#10b981" : "#f43f5e";
+    ctx.beginPath();
+    ctx.moveTo(x, yH);
+    ctx.lineTo(x, yL);
+    ctx.stroke();
+    const bw = Math.max(2, step * 0.6);
+    ctx.fillRect(x - bw / 2, Math.min(yO, yC), bw, Math.max(1.5, Math.abs(yC - yO)));
+  });
+}
+
+// --- Screener ---
+async function loadScreener() {
+  const tbody = document.getElementById("screener-tbody");
+  tbody.innerHTML = `<tr><td colspan="12" class="loading-cell">Memindai 20 emiten IDX (TradingView Scanner)...</td></tr>`;
+  try {
+    const res = await fetch(`/api/screener?range=${encodeURIComponent(state.range)}`);
+    const json = await res.json();
+    state.screenerItems = json.items || [];
+    state.screenerLoaded = true;
+    updateSourceBadge(json.source_summary);
+
+    // Populate sector select once
+    const sectorSel = document.getElementById("screener-sector");
+    if (sectorSel.options.length <= 1) {
+      const sectors = [...new Set(state.screenerItems.map((i) => i.sector))].sort();
+      sectors.forEach((sec) => {
+        const opt = document.createElement("option");
+        opt.value = sec;
+        opt.textContent = sec;
+        sectorSel.appendChild(opt);
+      });
+    }
+    renderScreenerTable();
+  } catch (err) {
+    tbody.innerHTML = `<tr><td colspan="12" class="loading-cell text-rose">Gagal memuat screener: ${err.message}</td></tr>`;
+  }
+}
+
+function renderScreenerTable() {
+  const sector = document.getElementById("screener-sector").value;
+  const sigFilter = document.getElementById("screener-signal").value;
+
+  const filtered = state.screenerItems.filter((item) => {
+    if (sector !== "ALL" && item.sector !== sector) return false;
+    if (sigFilter === "BULLISH" && !["BUY", "STRONG BUY"].includes(item.signal)) return false;
+    if (sigFilter === "NEUTRAL" && item.signal !== "NEUTRAL") return false;
+    if (sigFilter === "BEARISH" && !["SELL", "STRONG SELL"].includes(item.signal)) return false;
+    return true;
+  });
+
+  document.getElementById("kpi-total").textContent = filtered.length;
+  document.getElementById("kpi-bullish").textContent = filtered.filter((i) => ["BUY", "STRONG BUY"].includes(i.signal)).length;
+  document.getElementById("kpi-neutral").textContent = filtered.filter((i) => i.signal === "NEUTRAL").length;
+  document.getElementById("kpi-bearish").textContent = filtered.filter((i) => ["SELL", "STRONG SELL"].includes(i.signal)).length;
+
+  const tbody = document.getElementById("screener-tbody");
+  if (!filtered.length) {
+    tbody.innerHTML = `<tr><td colspan="12" class="loading-cell">Tidak ada saham yang cocok dengan filter.</td></tr>`;
+    return;
+  }
+
+  tbody.innerHTML = filtered
+    .map((item) => {
+      const chgCls = item.change_pct >= 0 ? "text-emerald" : "text-rose";
+      const sign = item.change_pct >= 0 ? "+" : "";
+      const sCls = signalClass(item.signal);
+      const perStr = item.per !== null && item.per !== undefined ? `${fmtNum(item.per, 1)}x` : "-";
+      const pbvStr = item.pbv !== null && item.pbv !== undefined ? `${fmtNum(item.pbv, 2)}x` : "-";
+      return `
+        <tr data-ticker="${item.ticker}">
+          <td class="mono"><strong>${item.ticker}</strong></td>
+          <td>${item.name}</td>
+          <td><span class="pill-muted">${item.sector}</span></td>
+          <td class="num mono">${fmtIDR(item.close)}</td>
+          <td class="num mono ${chgCls}">${sign}${fmtNum(item.change_pct, 2)}%</td>
+          <td>${item.trend}</td>
+          <td class="num mono">${item.rsi !== null ? fmtNum(item.rsi, 1) : "-"}</td>
+          <td class="num mono">${fmtNum(item.rvol, 2)}x</td>
+          <td class="num mono">${perStr} / ${pbvStr}</td>
+          <td class="num mono">${fmtIDR(item.nearest_support)} / ${fmtIDR(item.nearest_resistance)}</td>
+          <td class="num mono"><strong>${item.score > 0 ? "+" : ""}${item.score}</strong></td>
+          <td><span class="signal-badge ${sCls}" style="padding:3px 9px;font-size:11px;">${item.signal}</span></td>
+        </tr>`;
+    })
+    .join("");
+
+  tbody.querySelectorAll("tr[data-ticker]").forEach((tr) => {
+    tr.addEventListener("click", () => {
+      switchTab("analyzer");
+      loadAnalysis(tr.dataset.ticker, state.range);
+    });
+  });
+}
+
+function switchTab(tabName) {
+  document.querySelectorAll(".nav-tab").forEach((t) => {
+    t.classList.toggle("active", t.dataset.tab === tabName);
+  });
+  document.querySelectorAll(".tab-panel").forEach((p) => {
+    p.classList.toggle("active", p.id === `tab-${tabName}`);
+  });
+  if (tabName === "screener" && !state.screenerLoaded) {
+    loadScreener();
+  }
+  if (tabName === "analyzer" && state.data) {
+    setTimeout(() => renderCharts(state.data), 60);
+  }
+}
+
+// --- Event Listeners ---
+document.getElementById("search-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const val = document.getElementById("ticker-input").value.trim();
+  if (val) {
+    switchTab("analyzer");
+    loadAnalysis(val, state.range);
+  }
+});
+
+document.querySelectorAll(".chip").forEach((chip) => {
+  chip.addEventListener("click", () => {
+    switchTab("analyzer");
+    loadAnalysis(chip.dataset.ticker, state.range);
+  });
+});
+
+document.querySelectorAll(".range-btn").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    state.range = btn.dataset.range;
+    loadAnalysis(state.ticker, state.range);
+    if (state.screenerLoaded) loadScreener();
+  });
+});
+
+document.querySelectorAll(".nav-tab").forEach((tab) => {
+  tab.addEventListener("click", () => switchTab(tab.dataset.tab));
+});
+
+document.querySelectorAll(".mode-btn").forEach((btn) => {
+  btn.addEventListener("click", () => setChartMode(btn.dataset.mode));
+});
+
+["toggle-ema20", "toggle-sma50", "toggle-sma200", "toggle-bb", "toggle-sr"].forEach((id) => {
+  document.getElementById(id).addEventListener("change", () => {
+    if (state.data) renderCharts(state.data);
+  });
+});
+
+document.getElementById("calc-capital").addEventListener("input", recalcLot);
+document.getElementById("calc-risk-pct").addEventListener("input", recalcLot);
+document.getElementById("screener-sector").addEventListener("change", renderScreenerTable);
+document.getElementById("screener-signal").addEventListener("change", renderScreenerTable);
+document.getElementById("btn-refresh-screener").addEventListener("click", loadScreener);
+
+window.addEventListener("resize", () => {
+  if (state.data && document.getElementById("tab-analyzer").classList.contains("active")) {
+    renderCharts(state.data);
+  }
+});
+
+// Init
+loadAnalysis("BBCA", "1y");
