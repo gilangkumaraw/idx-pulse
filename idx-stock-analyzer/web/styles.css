@@ -64,6 +64,16 @@ body {
   gap: 10px;
 }
 
+.brand-logo-img {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  object-fit: cover;
+  border: 1px solid rgba(56, 189, 248, 0.35);
+  box-shadow: 0 0 14px rgba(16, 185, 129, 0.28);
+  flex-shrink: 0;
+}
+
 .brand-logo {
   width: 36px;
   height: 36px;
