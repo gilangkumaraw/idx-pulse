@@ -467,39 +467,33 @@ function renderCharts(data) {
       return v !== null && v !== undefined ? { time: t, value: v } : { time: t };
     });
 
-  // Supertrend ala TradingView (garis putus linebr tipis tajam + cloud fill transparan hijau/merah + legend)
+  // Supertrend ala TradingView (digambar langsung per segmen: cloud fill + garis tajam tanpa garis diagonal nyambung)
   if (document.getElementById("toggle-supertrend")?.checked) {
-    const stUp = mainChart.addLineSeries({
-      color: "#089981",
-      lineWidth: 1.8,
-      priceLineVisible: false,
-      lastValueVisible: true,
-      crosshairMarkerVisible: true,
-      title: "",
-    });
-    const stDn = mainChart.addLineSeries({
-      color: "#f23645",
-      lineWidth: 1.8,
-      priceLineVisible: false,
-      lastValueVisible: true,
-      crosshairMarkerVisible: true,
-      title: "",
-    });
-    stUp.setData(toBrokenLine(data.series.supertrend_up));
-    stDn.setData(toBrokenLine(data.series.supertrend_down));
-
-    // Floating legend ala TradingView di pojok kiri atas chart
     const stPeriod = document.getElementById("inp-st-period")?.value || 10;
     const stMult = document.getElementById("inp-st-mult")?.value || 3;
     const stVal = data.summary?.supertrend_val;
     const stDir = data.summary?.supertrend_dir;
+    const valColor = stDir === "BULLISH" ? "#089981" : "#f23645";
+
+    // Floating legend ala TradingView di pojok kiri atas chart
     const legendEl = document.createElement("div");
     legendEl.className = "chart-st-legend";
-    const valColor = stDir === "BULLISH" ? "#089981" : "#f23645";
     legendEl.innerHTML = `<span>Supertrend ${stPeriod} ${stMult}</span><strong style="color:${valColor}">${stVal ? fmtIDR(stVal) : "-"}</strong>`;
     mainEl.appendChild(legendEl);
 
-    // Arsir cloud transparan antara bodyMiddle ((open+close)/2) dan garis Supertrend persis TradingView
+    // 1 badge harga di sumbu kanan untuk level Supertrend yang sedang aktif
+    if (stVal) {
+      candleSeries.createPriceLine({
+        price: stVal,
+        color: valColor,
+        lineWidth: 1,
+        lineStyle: 3,
+        axisLabelVisible: true,
+        title: "ST",
+      });
+    }
+
+    // Cloud fill transparan + garis Supertrend per segmen terpisah (nol garis diagonal)
     try {
       const cloudPrimitive = createSupertrendCloudPrimitive(mainChart, candleSeries, data);
       if (typeof candleSeries.attachPrimitive === "function") {
@@ -667,7 +661,7 @@ function createSupertrendCloudPrimitive(chart, series, data) {
 
   const drawCloud = (ctx) => {
     const ts = _chart.timeScale();
-    const drawRibbon = (stArr, fillColor) => {
+    const drawRibbon = (stArr, fillColor, lineColor) => {
       let seg = [];
       const flush = () => {
         if (seg.length < 2) {
@@ -675,6 +669,7 @@ function createSupertrendCloudPrimitive(chart, series, data) {
           return;
         }
         ctx.save();
+        // 1. Arsir cloud transparan antara bodyMiddle dan garis Supertrend
         ctx.beginPath();
         ctx.moveTo(seg[0].x, seg[0].yMid);
         for (let k = 1; k < seg.length; k++) {
@@ -686,6 +681,17 @@ function createSupertrendCloudPrimitive(chart, series, data) {
         ctx.closePath();
         ctx.fillStyle = fillColor;
         ctx.fill();
+
+        // 2. Garis Supertrend tajam hanya sepanjang segmen aktif (tanpa garis diagonal antar-tren)
+        ctx.beginPath();
+        ctx.moveTo(seg[0].x, seg[0].ySt);
+        for (let k = 1; k < seg.length; k++) {
+          ctx.lineTo(seg[k].x, seg[k].ySt);
+        }
+        ctx.strokeStyle = lineColor;
+        ctx.lineWidth = 1.8;
+        ctx.lineJoin = "round";
+        ctx.stroke();
         ctx.restore();
         seg = [];
       };
@@ -709,8 +715,8 @@ function createSupertrendCloudPrimitive(chart, series, data) {
       flush();
     };
 
-    drawRibbon(upArr, "rgba(8, 153, 129, 0.17)");
-    drawRibbon(dnArr, "rgba(242, 54, 69, 0.20)");
+    drawRibbon(upArr, "rgba(8, 153, 129, 0.17)", "#089981");
+    drawRibbon(dnArr, "rgba(242, 54, 69, 0.20)", "#f23645");
   };
 
   const renderer = {
