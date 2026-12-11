@@ -179,25 +179,29 @@ def _call_gemini(
             contents.append({"role": role, "parts": [{"text": txt[:1200]}]})
     contents.append({"role": "user", "parts": [{"text": message[:1500]}]})
 
-    payload = {
-        "systemInstruction": {"parts": [{"text": system_prompt}]},
-        "contents": contents,
-        "generationConfig": {
-            "temperature": 0.55,
-            "maxOutputTokens": 800,
-        },
-    }
-
     last_err: Optional[str] = None
     for model in model_list:
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+        gen_cfg: Dict[str, Any] = {
+            "temperature": 0.55,
+            "maxOutputTokens": 2048,
+        }
+        # Matikan thinkingBudget di Gemini 2.5 agar cepat & tidak memotong jawaban di tengah kalimat
+        if "2.5" in model:
+            gen_cfg["thinkingConfig"] = {"thinkingBudget": 0}
+
+        req_payload = {
+            "systemInstruction": {"parts": [{"text": system_prompt}]},
+            "contents": contents,
+            "generationConfig": gen_cfg,
+        }
         try:
             resp = requests.post(
                 url,
                 params={"key": api_key},
-                json=payload,
+                json=req_payload,
                 headers={"Content-Type": "application/json"},
-                timeout=20,
+                timeout=22,
             )
             if resp.status_code != 200:
                 last_err = f"{model}: HTTP {resp.status_code} - {resp.text[:160]}"
@@ -208,7 +212,7 @@ def _call_gemini(
                 last_err = f"{model}: empty candidates"
                 continue
             parts = cands[0].get("content", {}).get("parts") or []
-            text = "".join(p.get("text", "") for p in parts).strip()
+            text = "".join(p.get("text", "") for p in parts if not p.get("thought")).strip()
             if text:
                 return text, None
             last_err = f"{model}: empty text"

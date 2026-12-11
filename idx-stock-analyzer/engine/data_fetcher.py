@@ -369,7 +369,15 @@ def fetch_idx_candles(raw_ticker: str, range_key: str = "1y", force_refresh: boo
             raise ValueError("Jumlah candle valid kurang dari 15 bar.")
 
         reg_price = meta.get("regularMarketPrice")
-        prev_close = meta.get("chartPreviousClose") or meta.get("previousClose")
+        # Hindari chartPreviousClose untuk range > 1d karena itu harga awal periode (mis. 1 tahun lalu), bukan kemarin
+        prev_close = meta.get("previousClose")
+        if not prev_close:
+            if len(candles) >= 2 and not is_intraday:
+                prev_close = candles[-2]["close"]
+            elif is_intraday:
+                prev_close = meta.get("chartPreviousClose") or candles[0]["open"]
+            else:
+                prev_close = candles[-1]["open"]
         live_quote = None
         if reg_price and prev_close:
             chg = round(float(reg_price) - float(prev_close), 2)
