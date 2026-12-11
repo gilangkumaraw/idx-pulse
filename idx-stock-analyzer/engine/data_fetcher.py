@@ -64,6 +64,12 @@ def _load_all_idx_stocks() -> List[Dict[str, Any]]:
 IDX_ALL_STOCKS: List[Dict[str, Any]] = _load_all_idx_stocks()
 IDX_PRESETS: List[Dict[str, Any]] = IDX_ALL_STOCKS[:45]
 PRESET_MAP: Dict[str, Dict[str, Any]] = {item["ticker"]: item for item in IDX_ALL_STOCKS}
+PRESET_MAP["IHSG"] = {
+    "ticker": "IHSG",
+    "name": "Indeks Harga Saham Gabungan (BEI)",
+    "sector": "Indeks Utama",
+    "base_price": 7250,
+}
 
 
 def get_universe_stocks(universe: str = "top45", sector: str = "ALL") -> List[Dict[str, Any]]:
@@ -145,10 +151,10 @@ def get_idx_market_status() -> Dict[str, Any]:
 
 
 def normalize_idx_ticker(raw: str) -> Tuple[str, str]:
-    """Mengembalikan (kode_bersih, yahoo_symbol). Contoh: 'bbca' -> ('BBCA', 'BBCA.JK')."""
+    """Mengembalikan (kode_bersih, yahoo_symbol). Contoh: 'bbca' -> ('BBCA', 'BBCA.JK'), 'ihsg' -> ('IHSG', '^JKSE')."""
     cleaned = "".join(ch for ch in raw.strip().upper() if ch.isalnum() or ch in (".", "-", "^"))
-    if not cleaned:
-        cleaned = "BBCA"
+    if not cleaned or cleaned in ("IHSG", "JKSE", "^JKSE", "COMPOSITE", "IDX:COMPOSITE"):
+        return "IHSG", "^JKSE"
     if cleaned.startswith("^"):
         return cleaned, cleaned
     if cleaned.endswith(".JK"):

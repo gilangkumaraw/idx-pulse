@@ -29,9 +29,9 @@
           id="ticker-input"
           type="text"
           list="idx-all-datalist"
-          placeholder="Cari dari 841 saham BEI (mis. BBCA, BUMI, PANI, CUAN)..."
+          placeholder="Cari IHSG atau 841 saham BEI (mis. IHSG, BBCA, BUMI, PANI)..."
           autocomplete="off"
-          value="BBCA"
+          value="IHSG"
         />
         <datalist id="idx-all-datalist"></datalist>
         <button type="submit" class="btn-primary">Analisis</button>
@@ -51,17 +51,17 @@
 
     <div class="quick-bar">
       <div class="quick-bar-inner">
-        <div class="quick-chips" id="quick-chips">
-          <button class="chip active" data-ticker="BBCA">BBCA</button>
-          <button class="chip" data-ticker="BBRI">BBRI</button>
-          <button class="chip" data-ticker="BMRI">BMRI</button>
-          <button class="chip" data-ticker="TLKM">TLKM</button>
-          <button class="chip" data-ticker="ASII">ASII</button>
-          <button class="chip" data-ticker="ANTM">ANTM</button>
-          <button class="chip" data-ticker="ADRO">ADRO</button>
-          <button class="chip" data-ticker="BREN">BREN</button>
-          <button class="chip" data-ticker="GOTO">GOTO</button>
-          <button class="chip" data-ticker="ICBP">ICBP</button>
+        <div class="pin-bar-wrap">
+          <div class="quick-chips" id="quick-chips"></div>
+          <div class="pin-actions">
+            <button id="btn-pin-current" class="pin-action-btn" title="Pin saham yang sedang dibuka ke bar atas">+ Pin</button>
+            <button id="btn-edit-pins" class="pin-action-btn" title="Atur daftar pin saham">✎ Atur</button>
+          </div>
+          <form id="pin-add-form" class="pin-add-form hidden">
+            <input id="pin-add-input" type="text" list="idx-all-datalist" placeholder="Tambah kode (mis. BUMI)" autocomplete="off" />
+            <button type="submit" class="pin-action-btn active">Tambah</button>
+            <button type="button" id="btn-reset-pins" class="pin-action-btn">Reset</button>
+          </form>
         </div>
         <div class="range-group" id="range-group">
           <button class="range-btn intraday" data-range="1d" title="Intraday 5 menit">1H (5m)</button>
@@ -94,7 +94,7 @@
 
         <div class="hero-price-block">
           <div class="price-main">
-            <span class="currency">Rp</span>
+            <span id="price-currency" class="currency">Poin</span>
             <span id="stock-price" class="mono">-</span>
           </div>
           <div id="stock-change" class="price-change mono">-</div>

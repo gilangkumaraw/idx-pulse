@@ -1,10 +1,14 @@
 /* IDX Pulse — Frontend Dashboard Controller */
 
+const DEFAULT_PINS = ["IHSG", "BBCA", "BBRI", "BMRI", "TLKM", "ASII", "BUMI", "ANTM", "ADRO", "BREN"];
+
 const state = {
-  ticker: "BBCA",
+  ticker: "IHSG",
   range: "1y",
   chartMode: "custom", // "custom" | "tv"
   theme: "dark",       // "dark" | "light"
+  editingPins: false,
+  pinnedTickers: [],
   autoRefresh: true,
   countdown: 30,
   timerId: null,
@@ -95,13 +99,12 @@ function ratingColorClass(label) {
 }
 
 async function loadAnalysis(ticker, range, forceRefresh = false) {
-  state.ticker = ticker.toUpperCase().replace(/\.JK$/i, "");
+  const cleaned = ticker.toUpperCase().replace(/\.JK$/i, "");
+  state.ticker = cleaned === "^JKSE" || cleaned === "JKSE" ? "IHSG" : cleaned;
   state.range = range;
   document.getElementById("ticker-input").value = state.ticker;
 
-  document.querySelectorAll(".chip").forEach((c) => {
-    c.classList.toggle("active", c.dataset.ticker === state.ticker);
-  });
+  renderPinnedChips();
   document.querySelectorAll(".range-btn").forEach((b) => {
     b.classList.toggle("active", b.dataset.range === state.range);
   });
@@ -160,6 +163,8 @@ function renderAnalysis(data, isSilentRefresh = false) {
     liveChgPct = live_quote.change_pct;
   }
   document.getElementById("stock-price").textContent = fmtIDR(liveClose);
+  const curEl = document.getElementById("price-currency");
+  if (curEl) curEl.textContent = meta.is_index ? "Poin" : "Rp";
 
   const chgEl = document.getElementById("stock-change");
   const sign = liveChg >= 0 ? "+" : "";
@@ -1358,11 +1363,94 @@ document.getElementById("search-form").addEventListener("submit", (e) => {
   }
 });
 
-document.querySelectorAll(".chip").forEach((chip) => {
-  chip.addEventListener("click", () => {
-    switchTab("analyzer");
-    loadAnalysis(chip.dataset.ticker, state.range);
+// --- Customizable Pinned Watchlist Bar (localStorage) ---
+function loadPinnedTickers() {
+  try {
+    const saved = JSON.parse(localStorage.getItem("idx_pulse_pins") || "null");
+    if (Array.isArray(saved) && saved.length > 0) return saved;
+  } catch {}
+  return [...DEFAULT_PINS];
+}
+
+function savePinnedTickers() {
+  try {
+    localStorage.setItem("idx_pulse_pins", JSON.stringify(state.pinnedTickers));
+  } catch {}
+}
+
+function renderPinnedChips() {
+  const wrap = document.getElementById("quick-chips");
+  if (!wrap) return;
+  wrap.innerHTML = state.pinnedTickers
+    .map((tk) => {
+      const active = tk === state.ticker ? " active" : "";
+      const del = state.editingPins ? `<span class="chip-del" data-del="${tk}" title="Hapus dari pin">×</span>` : "";
+      return `<button class="chip${active}" data-ticker="${tk}">${tk}${del}</button>`;
+    })
+    .join("");
+
+  wrap.querySelectorAll(".chip").forEach((chip) => {
+    chip.addEventListener("click", (e) => {
+      if (e.target.dataset.del) {
+        const delTk = e.target.dataset.del;
+        state.pinnedTickers = state.pinnedTickers.filter((t) => t !== delTk);
+        if (!state.pinnedTickers.length) state.pinnedTickers = ["IHSG"];
+        savePinnedTickers();
+        renderPinnedChips();
+        return;
+      }
+      switchTab("analyzer");
+      loadAnalysis(chip.dataset.ticker, state.range);
+    });
   });
+
+  const pinCurBtn = document.getElementById("btn-pin-current");
+  if (pinCurBtn) {
+    const isPinned = state.pinnedTickers.includes(state.ticker);
+    pinCurBtn.textContent = isPinned ? "★ Ter-pin" : `+ Pin ${state.ticker}`;
+    pinCurBtn.classList.toggle("active", isPinned);
+  }
+}
+
+document.getElementById("btn-pin-current")?.addEventListener("click", () => {
+  const tk = state.ticker;
+  if (!tk) return;
+  if (state.pinnedTickers.includes(tk)) {
+    if (state.pinnedTickers.length > 1) {
+      state.pinnedTickers = state.pinnedTickers.filter((t) => t !== tk);
+    }
+  } else {
+    state.pinnedTickers.push(tk);
+  }
+  savePinnedTickers();
+  renderPinnedChips();
+});
+
+document.getElementById("btn-edit-pins")?.addEventListener("click", () => {
+  state.editingPins = !state.editingPins;
+  document.getElementById("btn-edit-pins").classList.toggle("active", state.editingPins);
+  document.getElementById("btn-edit-pins").textContent = state.editingPins ? "✓ Selesai" : "✎ Atur";
+  document.getElementById("pin-add-form")?.classList.toggle("hidden", !state.editingPins);
+  renderPinnedChips();
+});
+
+document.getElementById("pin-add-form")?.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const inp = document.getElementById("pin-add-input");
+  const raw = (inp.value || "").trim().toUpperCase().replace(/\.JK$/i, "");
+  const tk = raw === "^JKSE" || raw === "JKSE" ? "IHSG" : raw;
+  if (tk && !state.pinnedTickers.includes(tk)) {
+    state.pinnedTickers.push(tk);
+    savePinnedTickers();
+    renderPinnedChips();
+  }
+  inp.value = "";
+});
+
+document.getElementById("btn-reset-pins")?.addEventListener("click", () => {
+  state.pinnedTickers = [...DEFAULT_PINS];
+  savePinnedTickers();
+  renderPinnedChips();
 });
 
 document.querySelectorAll(".range-btn").forEach((btn) => {
@@ -1618,7 +1706,9 @@ document.querySelectorAll(".chat-chip").forEach((chip) => {
 });
 
 // Init
+state.pinnedTickers = loadPinnedTickers();
+renderPinnedChips();
 applyTheme((() => { try { return localStorage.getItem("idx_pulse_theme") || "dark"; } catch { return "dark"; } })(), false);
 ensureStocksLoaded();
-loadAnalysis("BBCA", "1y");
+loadAnalysis("IHSG", "1y");
 startAutoRefreshLoop();

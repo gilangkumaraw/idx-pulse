@@ -96,14 +96,17 @@ def _analyze_one(
     if tv is not None:
         source = "tradingview+yahoo" if raw["source"] == "yahoo_finance" else "tradingview+simulated"
 
+    tv_symbol = "IDX:COMPOSITE" if raw["ticker"] == "IHSG" else f"IDX:{raw['ticker']}"
+
     return {
         "meta": {
             "ticker": raw["ticker"],
             "yahoo_symbol": raw["yahoo_symbol"],
-            "tv_symbol": f"IDX:{raw['ticker']}",
+            "tv_symbol": tv_symbol,
             "name": raw["name"],
             "sector": raw["sector"],
-            "currency": raw["currency"],
+            "currency": "PTS" if raw["ticker"] == "IHSG" else raw["currency"],
+            "is_index": raw["ticker"] == "IHSG",
             "exchange": raw["exchange"],
             "source": source,
             "tv_live": tv is not None,
@@ -380,15 +383,15 @@ class StockAnalyzerHandler(BaseHTTPRequestHandler):
 
         if path == "/api/stocks":
             sectors = sorted({p["sector"] for p in IDX_ALL_STOCKS})
-            compact = [
+            compact = [{"ticker": "IHSG", "name": "Indeks Harga Saham Gabungan (BEI)", "sector": "Indeks Utama"}] + [
                 {"ticker": p["ticker"], "name": p["name"], "sector": p["sector"]}
                 for p in IDX_ALL_STOCKS
             ]
-            self._send_json({"total": len(compact), "stocks": compact, "sectors": sectors})
+            self._send_json({"total": len(IDX_ALL_STOCKS), "stocks": compact, "sectors": sectors})
             return
 
         if path == "/api/analyze":
-            ticker = (qs.get("ticker", ["BBCA"])[0] or "BBCA").strip()
+            ticker = (qs.get("ticker", ["IHSG"])[0] or "IHSG").strip()
             range_key = (qs.get("range", ["1y"])[0] or "1y").strip()
             force_refresh = (qs.get("refresh", ["0"])[0] or "0").strip() == "1"
             try:

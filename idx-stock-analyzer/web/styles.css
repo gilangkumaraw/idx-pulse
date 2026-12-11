@@ -318,6 +318,61 @@ body {
   flex-wrap: wrap;
 }
 
+.pin-bar-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pin-actions {
+  display: inline-flex;
+  gap: 4px;
+}
+
+.pin-action-btn {
+  background: var(--surface);
+  border: 1px dashed var(--border);
+  color: var(--muted);
+  border-radius: 7px;
+  padding: 4px 9px;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.pin-action-btn:hover,
+.pin-action-btn.active {
+  border-color: var(--cyan);
+  border-style: solid;
+  color: var(--cyan);
+}
+
+.pin-add-form {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.pin-add-form input {
+  width: 145px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  color: var(--text);
+  padding: 4px 8px;
+  font-size: 12px;
+  font-family: "JetBrains Mono", monospace;
+}
+
+.chip-del {
+  margin-left: 5px;
+  color: var(--rose);
+  font-weight: 800;
+  cursor: pointer;
+}
+
 .chip {
   background: var(--surface);
   border: 1px solid var(--border);

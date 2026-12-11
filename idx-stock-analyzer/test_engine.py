@@ -21,7 +21,8 @@ class TestIDXAnalyzer(unittest.TestCase):
     def test_normalize_ticker(self):
         self.assertEqual(normalize_idx_ticker("bbca"), ("BBCA", "BBCA.JK"))
         self.assertEqual(normalize_idx_ticker("TLKM.JK"), ("TLKM", "TLKM.JK"))
-        self.assertEqual(normalize_idx_ticker("^JKSE"), ("^JKSE", "^JKSE"))
+        self.assertEqual(normalize_idx_ticker("^JKSE"), ("IHSG", "^JKSE"))
+        self.assertEqual(normalize_idx_ticker("ihsg"), ("IHSG", "^JKSE"))
 
     def test_sma_and_ema(self):
         arr = np.array([10.0, 20.0, 30.0, 40.0, 50.0])
