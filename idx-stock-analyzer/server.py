@@ -17,7 +17,13 @@ from urllib.parse import parse_qs, urlparse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 from engine.custom_screener import evaluate_custom_rules
-from engine.data_fetcher import IDX_PRESETS, fetch_idx_candles, get_idx_market_status
+from engine.data_fetcher import (
+    IDX_ALL_STOCKS,
+    IDX_PRESETS,
+    fetch_idx_candles,
+    get_idx_market_status,
+    get_universe_stocks,
+)
 from engine.indicators import analyze_ohlcv
 from engine.tradingview_scanner import fetch_tv_batch, fetch_tv_quote
 
@@ -267,20 +273,22 @@ class StockAnalyzerHandler(BaseHTTPRequestHandler):
             return
 
         range_key = str(payload.get("range") or "1y").strip()
+        universe = str(payload.get("universe") or "top45").strip().lower()
         sector_filter = str(payload.get("sector") or "ALL").strip()
         signal_filter = str(payload.get("signal") or "ALL").strip().upper()
+        offset = max(0, int(payload.get("offset") or 0))
+        limit = max(1, min(60, int(payload.get("limit") or 45)))
         rules = payload.get("rules") or []
         if not isinstance(rules, list):
             rules = []
 
-        targets = [
-            p for p in IDX_PRESETS
-            if sector_filter == "ALL" or p["sector"].lower() == sector_filter.lower()
-        ]
+        full_pool = get_universe_stocks(universe=universe, sector=sector_filter)
+        total_universe = len(full_pool)
+        batch_targets = full_pool[offset : offset + limit]
 
         all_rows: List[Dict[str, Any]] = []
         with ThreadPoolExecutor(max_workers=10) as pool:
-            futures = [pool.submit(_custom_screener_item, p, range_key, rules) for p in targets]
+            futures = [pool.submit(_custom_screener_item, p, range_key, rules) for p in batch_targets]
             for fut in as_completed(futures):
                 try:
                     all_rows.append(fut.result())
@@ -301,11 +309,18 @@ class StockAnalyzerHandler(BaseHTTPRequestHandler):
 
         matched.sort(key=lambda r: r["score"], reverse=True)
         live_count = sum(1 for r in all_rows if r["source"] == "yahoo_finance")
+        next_offset = offset + len(batch_targets)
+        has_more = next_offset < total_universe
         self._send_json({
             "range": range_key,
+            "universe": universe,
             "sector": sector_filter,
             "signal": signal_filter,
-            "total_scanned": len(all_rows),
+            "total_universe": total_universe,
+            "offset": offset,
+            "batch_scanned": len(batch_targets),
+            "next_offset": next_offset if has_more else None,
+            "has_more": has_more,
             "count": len(matched),
             "source_summary": "yahoo_finance" if live_count > 0 else "simulated",
             "items": matched,
@@ -330,8 +345,12 @@ class StockAnalyzerHandler(BaseHTTPRequestHandler):
             return
 
         if path == "/api/stocks":
-            sectors = sorted({p["sector"] for p in IDX_PRESETS})
-            self._send_json({"stocks": IDX_PRESETS, "sectors": sectors})
+            sectors = sorted({p["sector"] for p in IDX_ALL_STOCKS})
+            compact = [
+                {"ticker": p["ticker"], "name": p["name"], "sector": p["sector"]}
+                for p in IDX_ALL_STOCKS
+            ]
+            self._send_json({"total": len(compact), "stocks": compact, "sectors": sectors})
             return
 
         if path == "/api/analyze":

@@ -1,0 +1,5048 @@
+[
+  {
+    "ticker": "BBCA",
+    "name": "PT Bank Central Asia Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 5925.0
+  },
+  {
+    "ticker": "BBRI",
+    "name": "PT Bank Rakyat Indonesia (Persero) Tbk Class B",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 2920.0
+  },
+  {
+    "ticker": "BMRI",
+    "name": "PT Bank Mandiri (Persero) Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 3820.0
+  },
+  {
+    "ticker": "BREN",
+    "name": "PT Barito Renewables Energy Tbk",
+    "sector": "Utilitas & Energi",
+    "base_price": 2810.0
+  },
+  {
+    "ticker": "DCII",
+    "name": "PT DCI Indonesia Tbk",
+    "sector": "Teknologi",
+    "base_price": 127000.0
+  },
+  {
+    "ticker": "BYAN",
+    "name": "PT Bayan Resources Tbk",
+    "sector": "Energi & Batubara",
+    "base_price": 9575.0
+  },
+  {
+    "ticker": "AMMN",
+    "name": "PT Amman Mineral Internasional Tbk",
+    "sector": "Tambang & Material",
+    "base_price": 3660.0
+  },
+  {
+    "ticker": "ASII",
+    "name": "PT Astra International Tbk",
+    "sector": "Manufaktur",
+    "base_price": 5525.0
+  },
+  {
+    "ticker": "TLKM",
+    "name": "PT Telkom Indonesia (Persero) Tbk Class B",
+    "sector": "Telekomunikasi & Media",
+    "base_price": 2090.0
+  },
+  {
+    "ticker": "DNET",
+    "name": "PT Indoritel Makmur Internasional Tbk",
+    "sector": "Telekomunikasi & Media",
+    "base_price": 9850.0
+  },
+  {
+    "ticker": "SMMA",
+    "name": "PT Sinar Mas Multiartha Tbk Class A",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 21125.0
+  },
+  {
+    "ticker": "BBNI",
+    "name": "PT Bank Negara Indonesia (Persero) Tbk Class B",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 3440.0
+  },
+  {
+    "ticker": "SRAJ",
+    "name": "PT Sejahteraraya Anugrahjaya Tbk",
+    "sector": "Layanan Kesehatan",
+    "base_price": 10500.0
+  },
+  {
+    "ticker": "MPRO",
+    "name": "PT Maha Properti Indonesia Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 11425.0
+  },
+  {
+    "ticker": "DSSA",
+    "name": "PT Dian Swastatika Sentosa Tbk",
+    "sector": "Energi & Batubara",
+    "base_price": 540.0
+  },
+  {
+    "ticker": "TPIA",
+    "name": "PT Chandra Asri Pacific Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 1190.0
+  },
+  {
+    "ticker": "CASA",
+    "name": "PT Capital Financial Indonesia Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 1875.0
+  },
+  {
+    "ticker": "UNTR",
+    "name": "PT United Tractors Tbk",
+    "sector": "Energi & Batubara",
+    "base_price": 25500.0
+  },
+  {
+    "ticker": "ICBP",
+    "name": "PT Indofood CBP Sukses Makmur Tbk",
+    "sector": "Konsumer",
+    "base_price": 7225.0
+  },
+  {
+    "ticker": "HMSP",
+    "name": "PT Hanjaya Mandala Sampoerna Tbk",
+    "sector": "Konsumer",
+    "base_price": 700.0
+  },
+  {
+    "ticker": "AADI",
+    "name": "Pt Adaro Andalan Indonesia Tbk",
+    "sector": "Energi & Batubara",
+    "base_price": 9175.0
+  },
+  {
+    "ticker": "EMAS",
+    "name": "PT Merdeka Gold Resources Tbk",
+    "sector": "Tambang & Material",
+    "base_price": 4460.0
+  },
+  {
+    "ticker": "ADRO",
+    "name": "PT Alamtri Resources Indonesia Tbk",
+    "sector": "Energi & Batubara",
+    "base_price": 2360.0
+  },
+  {
+    "ticker": "ANTM",
+    "name": "PT ANTAM (Persero) Tbk",
+    "sector": "Tambang & Material",
+    "base_price": 2700.0
+  },
+  {
+    "ticker": "INDF",
+    "name": "PT Indofood Sukses Makmur Tbk",
+    "sector": "Konsumer",
+    "base_price": 7575.0
+  },
+  {
+    "ticker": "BRPT",
+    "name": "PT Barito Pacific Tbk",
+    "sector": "Tambang & Material",
+    "base_price": 605.0
+  },
+  {
+    "ticker": "UNVR",
+    "name": "PT Unilever Indonesia Tbk",
+    "sector": "Konsumer",
+    "base_price": 1580.0
+  },
+  {
+    "ticker": "BNLI",
+    "name": "PT Bank Permata Tbk Class A",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 1475.0
+  },
+  {
+    "ticker": "BUMI",
+    "name": "PT Bumi Resources Tbk Class A",
+    "sector": "Energi & Batubara",
+    "base_price": 141.0
+  },
+  {
+    "ticker": "BRIS",
+    "name": "PT Bank Syariah Indonesia (Persero) Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 1135.0
+  },
+  {
+    "ticker": "PANI",
+    "name": "PT Pantai Indah Kapuk Dua Tbk",
+    "sector": "Konsumer",
+    "base_price": 2550.0
+  },
+  {
+    "ticker": "MDKA",
+    "name": "PT Merdeka Copper Gold Tbk",
+    "sector": "Tambang & Material",
+    "base_price": 1955.0
+  },
+  {
+    "ticker": "MORA",
+    "name": "PT Ekamas Mora Republik Tbk",
+    "sector": "Telekomunikasi & Media",
+    "base_price": 990.0
+  },
+  {
+    "ticker": "BDMN",
+    "name": "PT Bank Danamon Indonesia Tbk Class A",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 4850.0
+  },
+  {
+    "ticker": "ADMR",
+    "name": "PT Alamtri Minerals Indonesia Tbk",
+    "sector": "Energi & Batubara",
+    "base_price": 1105.0
+  },
+  {
+    "ticker": "PGUN",
+    "name": "PT Pradiksi Gunatama Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 8550.0
+  },
+  {
+    "ticker": "MEGA",
+    "name": "PT Bank Mega Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 1950.0
+  },
+  {
+    "ticker": "ISAT",
+    "name": "PT Indosat Tbk Class B",
+    "sector": "Telekomunikasi & Media",
+    "base_price": 1425.0
+  },
+  {
+    "ticker": "CDIA",
+    "name": "PT Chandra Daya Investasi Tbk.",
+    "sector": "Utilitas & Energi",
+    "base_price": 352.0
+  },
+  {
+    "ticker": "NCKL",
+    "name": "PT Trimegah Bangun Persada Tbk",
+    "sector": "Tambang & Material",
+    "base_price": 705.0
+  },
+  {
+    "ticker": "AMRT",
+    "name": "PT Sumber Alfaria Trijaya",
+    "sector": "Ritel & Perdagangan",
+    "base_price": 1045.0
+  },
+  {
+    "ticker": "MBMA",
+    "name": "PT Merdeka Battery Materials Tbk",
+    "sector": "Tambang & Material",
+    "base_price": 388.0
+  },
+  {
+    "ticker": "BNGA",
+    "name": "PT Bank CIMB Niaga Tbk Class A",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 1590.0
+  },
+  {
+    "ticker": "BRMS",
+    "name": "PT Bumi Resources Minerals Tbk Class A",
+    "sector": "Tambang & Material",
+    "base_price": 270.0
+  },
+  {
+    "ticker": "GEMS",
+    "name": "PT Golden Energy Mines Tbk",
+    "sector": "Energi & Batubara",
+    "base_price": 7050.0
+  },
+  {
+    "ticker": "PGAS",
+    "name": "PT Perusahaan Gas Negara (Persero) Tbk Class B",
+    "sector": "Utilitas & Energi",
+    "base_price": 1585.0
+  },
+  {
+    "ticker": "CUAN",
+    "name": "PT Petrindo Jaya Kreasi Tbk",
+    "sector": "Tambang & Material",
+    "base_price": 336.0
+  },
+  {
+    "ticker": "CPIN",
+    "name": "PT Charoen Pokphand Indonesia Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 2270.0
+  },
+  {
+    "ticker": "INCO",
+    "name": "PT Vale Indonesia Tbk",
+    "sector": "Tambang & Material",
+    "base_price": 3580.0
+  },
+  {
+    "ticker": "KLBF",
+    "name": "PT Kalbe Farma Tbk",
+    "sector": "Kesehatan & Farmasi",
+    "base_price": 785.0
+  },
+  {
+    "ticker": "PGEO",
+    "name": "PT Pertamina Geothermal Energy Tbk",
+    "sector": "Utilitas & Energi",
+    "base_price": 840.0
+  },
+  {
+    "ticker": "PTBA",
+    "name": "PT Bukit Asam (Persero) Tbk",
+    "sector": "Energi & Batubara",
+    "base_price": 3010.0
+  },
+  {
+    "ticker": "CMRY",
+    "name": "PT Cisarua Mountain Dairy Tbk",
+    "sector": "Distribusi",
+    "base_price": 4390.0
+  },
+  {
+    "ticker": "IMPC",
+    "name": "PT Impack Pratama Industri Tbk",
+    "sector": "Manufaktur",
+    "base_price": 640.0
+  },
+  {
+    "ticker": "GGRM",
+    "name": "PT Gudang Garam Tbk",
+    "sector": "Konsumer",
+    "base_price": 17325.0
+  },
+  {
+    "ticker": "EXCL",
+    "name": "PT XLSMART Telecom Sejahtera Tbk",
+    "sector": "Telekomunikasi & Media",
+    "base_price": 1890.0
+  },
+  {
+    "ticker": "TAPG",
+    "name": "PT Triputra Agro Persada Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 1675.0
+  },
+  {
+    "ticker": "MYOR",
+    "name": "PT Mayora Indah Tbk",
+    "sector": "Konsumer",
+    "base_price": 1530.0
+  },
+  {
+    "ticker": "INKP",
+    "name": "PT Indah Kiat Pulp & Paper Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 6000.0
+  },
+  {
+    "ticker": "TBIG",
+    "name": "PT Tower Bersama Infrastructure Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 1440.0
+  },
+  {
+    "ticker": "MEDC",
+    "name": "PT Medco Energi Internasional Tbk",
+    "sector": "Energi & Batubara",
+    "base_price": 1220.0
+  },
+  {
+    "ticker": "ITMG",
+    "name": "PT Indo Tambangraya Megah Tbk",
+    "sector": "Energi & Batubara",
+    "base_price": 25000.0
+  },
+  {
+    "ticker": "GOTO",
+    "name": "PT GoTo Gojek Tokopedia Tbk",
+    "sector": "Teknologi",
+    "base_price": 26.0
+  },
+  {
+    "ticker": "NISP",
+    "name": "PT Bank OCBC NISP Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 1165.0
+  },
+  {
+    "ticker": "FAPA",
+    "name": "PT FAP Agri Tbk",
+    "sector": "Konsumer",
+    "base_price": 7150.0
+  },
+  {
+    "ticker": "ENRG",
+    "name": "PT Energi Mega Persada Tbk",
+    "sector": "Energi & Batubara",
+    "base_price": 635.0
+  },
+  {
+    "ticker": "AKRA",
+    "name": "PT AKR Corporindo Tbk",
+    "sector": "Distribusi",
+    "base_price": 1245.0
+  },
+  {
+    "ticker": "BINA",
+    "name": "PT Bank Ina Perdana Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 3870.0
+  },
+  {
+    "ticker": "TINS",
+    "name": "PT TIMAH (Persero) Tbk",
+    "sector": "Tambang & Material",
+    "base_price": 3140.0
+  },
+  {
+    "ticker": "BELI",
+    "name": "PT Global Digital Niaga Tbk",
+    "sector": "Ritel & Perdagangan",
+    "base_price": 168.0
+  },
+  {
+    "ticker": "SRTG",
+    "name": "PT Saratoga Investama Sedaya Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 1695.0
+  },
+  {
+    "ticker": "ARCI",
+    "name": "PT Archi Indonesia Tbk",
+    "sector": "Tambang & Material",
+    "base_price": 845.0
+  },
+  {
+    "ticker": "PTRO",
+    "name": "PT Petrosea Tbk",
+    "sector": "Industri & Infrastruktur",
+    "base_price": 2150.0
+  },
+  {
+    "ticker": "INTP",
+    "name": "PT Indocement Tunggal Prakarsa Tbk",
+    "sector": "Tambang & Material",
+    "base_price": 6200.0
+  },
+  {
+    "ticker": "XSPI",
+    "name": "Dana Investasi Real Estat Simas Plaza Indonesia",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 1015.0
+  },
+  {
+    "ticker": "TOWR",
+    "name": "PT Sarana Menara Nusantara Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 362.0
+  },
+  {
+    "ticker": "ULTJ",
+    "name": "PT Ultrajaya Milk Industry & Trading Co. Tbk",
+    "sector": "Konsumer",
+    "base_price": 1995.0
+  },
+  {
+    "ticker": "AVIA",
+    "name": "PT Avia Avian Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 334.0
+  },
+  {
+    "ticker": "MTEL",
+    "name": "PT Dayamitra Telekomunikasi Tbk",
+    "sector": "Telekomunikasi & Media",
+    "base_price": 240.0
+  },
+  {
+    "ticker": "JARR",
+    "name": "PT Jhonlin Agro Raya Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 2650.0
+  },
+  {
+    "ticker": "SILO",
+    "name": "PT Siloam International Hospitals Tbk Reg-S",
+    "sector": "Layanan Kesehatan",
+    "base_price": 1525.0
+  },
+  {
+    "ticker": "JSMR",
+    "name": "PT Jasa Marga (Persero) Tbk Class B",
+    "sector": "Transportasi & Logistik",
+    "base_price": 2740.0
+  },
+  {
+    "ticker": "MIKA",
+    "name": "PT Mitra Keluarga Karyasehat Tbk",
+    "sector": "Layanan Kesehatan",
+    "base_price": 1400.0
+  },
+  {
+    "ticker": "MDIY",
+    "name": "PT Daya Intiguna Yasa Tbk",
+    "sector": "Ritel & Perdagangan",
+    "base_price": 755.0
+  },
+  {
+    "ticker": "GIAA",
+    "name": "PT Garuda Indonesia (Persero) Tbk Class B",
+    "sector": "Transportasi & Logistik",
+    "base_price": 45.0
+  },
+  {
+    "ticker": "PNBN",
+    "name": "PT Bank Pan Indonesia Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 755.0
+  },
+  {
+    "ticker": "AALI",
+    "name": "PT Astra Agro Lestari Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 9250.0
+  },
+  {
+    "ticker": "LIFE",
+    "name": "PT MSIG Life Insurance Indonesia Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 7275.0
+  },
+  {
+    "ticker": "MAPA",
+    "name": "PT MAP Aktif Adiperkasa Tbk",
+    "sector": "Ritel & Perdagangan",
+    "base_price": 625.0
+  },
+  {
+    "ticker": "ADES",
+    "name": "PT Akasha Wira International Tbk",
+    "sector": "Konsumer",
+    "base_price": 28450.0
+  },
+  {
+    "ticker": "VKTR",
+    "name": "PT VKTR Teknologi Mobilitas Tbk",
+    "sector": "Barang Konsumen",
+    "base_price": 278.0
+  },
+  {
+    "ticker": "MAPI",
+    "name": "PT Mitra Adiperkasa Tbk",
+    "sector": "Ritel & Perdagangan",
+    "base_price": 995.0
+  },
+  {
+    "ticker": "SMAR",
+    "name": "PT Sinar Mas Agro Resources & Technology Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 5650.0
+  },
+  {
+    "ticker": "TKIM",
+    "name": "PT Pabrik Kertas Tjiwi Kimia Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 4950.0
+  },
+  {
+    "ticker": "MKPI",
+    "name": "PT Metropolitan Kentjana Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 17275.0
+  },
+  {
+    "ticker": "JPFA",
+    "name": "PT Japfa Comfeed Indonesia Tbk Class A",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 1360.0
+  },
+  {
+    "ticker": "DEWA",
+    "name": "PT Darma Henwa Tbk",
+    "sector": "Energi & Batubara",
+    "base_price": 266.0
+  },
+  {
+    "ticker": "NSSS",
+    "name": "PT Nusantara Sawit Sejahtera Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 655.0
+  },
+  {
+    "ticker": "SUPA",
+    "name": "PT Super Bank Indonesia Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 452.0
+  },
+  {
+    "ticker": "EMTK",
+    "name": "PT Elang Mahkota Teknologi Tbk",
+    "sector": "Jasa Konsumen & Ritel",
+    "base_price": 250.0
+  },
+  {
+    "ticker": "PWON",
+    "name": "PT Pakuwon Jati Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 304.0
+  },
+  {
+    "ticker": "MLPT",
+    "name": "PT Multipolar Technology Tbk",
+    "sector": "Teknologi",
+    "base_price": 298.0
+  },
+  {
+    "ticker": "JRPT",
+    "name": "PT Jaya Real Property Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 1150.0
+  },
+  {
+    "ticker": "SOHO",
+    "name": "PT Soho Global Health Tbk",
+    "sector": "Kesehatan & Farmasi",
+    "base_price": 1125.0
+  },
+  {
+    "ticker": "BSWD",
+    "name": "PT Bank of India Indonesia Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 3640.0
+  },
+  {
+    "ticker": "DSNG",
+    "name": "PT Dharma Satya Nusantara Tbk",
+    "sector": "Tambang & Material",
+    "base_price": 1325.0
+  },
+  {
+    "ticker": "BSIM",
+    "name": "PT Bank Sinarmas Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 710.0
+  },
+  {
+    "ticker": "AUTO",
+    "name": "PT Astra Otoparts Tbk",
+    "sector": "Manufaktur",
+    "base_price": 2840.0
+  },
+  {
+    "ticker": "POWR",
+    "name": "PT Cikarang Listrindo Tbk",
+    "sector": "Utilitas & Energi",
+    "base_price": 875.0
+  },
+  {
+    "ticker": "BBTN",
+    "name": "PT Bank Tabungan Negara (Persero) Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 950.0
+  },
+  {
+    "ticker": "CBDK",
+    "name": "PT Bangun Kosambi Sukses Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 2250.0
+  },
+  {
+    "ticker": "MLBI",
+    "name": "PT Multi Bintang Indonesia Tbk",
+    "sector": "Konsumer",
+    "base_price": 6250.0
+  },
+  {
+    "ticker": "BSSR",
+    "name": "PT Baramulti Suksessarana Tbk",
+    "sector": "Energi & Batubara",
+    "base_price": 4940.0
+  },
+  {
+    "ticker": "CMNT",
+    "name": "PT Cemindo Gemilang Tbk",
+    "sector": "Tambang & Material",
+    "base_price": 765.0
+  },
+  {
+    "ticker": "CARE",
+    "name": "PT Metro Healthcare Indonesia Tbk",
+    "sector": "Layanan Kesehatan",
+    "base_price": 386.0
+  },
+  {
+    "ticker": "BNII",
+    "name": "PT Bank Maybank Indonesia Tbk Class A",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 165.0
+  },
+  {
+    "ticker": "MCOL",
+    "name": "PT Prima Andalan Mandiri Tbk",
+    "sector": "Energi & Batubara",
+    "base_price": 3500.0
+  },
+  {
+    "ticker": "BBHI",
+    "name": "PT Allo Bank Indonesia Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 520.0
+  },
+  {
+    "ticker": "MGLV",
+    "name": "PT NexAI Digital Infrastruktur Tbk.",
+    "sector": "Barang Konsumen",
+    "base_price": 4530.0
+  },
+  {
+    "ticker": "BNBR",
+    "name": "PT Bakrie & Brothers Tbk Class A",
+    "sector": "Industri & Infrastruktur",
+    "base_price": 41.0
+  },
+  {
+    "ticker": "CITA",
+    "name": "PT Cita Mineral Investindo Tbk",
+    "sector": "Barang Konsumen",
+    "base_price": 2930.0
+  },
+  {
+    "ticker": "BUKA",
+    "name": "PT Bukalapak.com Tbk",
+    "sector": "Ritel & Perdagangan",
+    "base_price": 102.0
+  },
+  {
+    "ticker": "BBSI",
+    "name": "PT Krom Bank Indonesia Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 3000.0
+  },
+  {
+    "ticker": "BFIN",
+    "name": "PT BFI Finance Indonesia Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 765.0
+  },
+  {
+    "ticker": "STAA",
+    "name": "PT Sumber Tani Agung Resources Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 950.0
+  },
+  {
+    "ticker": "STTP",
+    "name": "PT Siantar Top Tbk",
+    "sector": "Konsumer",
+    "base_price": 8375.0
+  },
+  {
+    "ticker": "AGII",
+    "name": "PT Samator Indo Gas Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 3420.0
+  },
+  {
+    "ticker": "PSAB",
+    "name": "PT J Resources Asia Pasifik Tbk",
+    "sector": "Tambang & Material",
+    "base_price": 386.0
+  },
+  {
+    "ticker": "SMGR",
+    "name": "PT Semen Indonesia (Persero) Tbk",
+    "sector": "Tambang & Material",
+    "base_price": 1510.0
+  },
+  {
+    "ticker": "ALII",
+    "name": "PT Ancara Logistics Indonesia Tbk",
+    "sector": "Jasa Konsumen & Ritel",
+    "base_price": 635.0
+  },
+  {
+    "ticker": "YUPI",
+    "name": "Pt Yupi Indo Jelly Gum Tbk",
+    "sector": "Konsumer",
+    "base_price": 1195.0
+  },
+  {
+    "ticker": "SINI",
+    "name": "PT Singaraja Putra Tbk",
+    "sector": "Jasa Konsumen & Ritel",
+    "base_price": 8600.0
+  },
+  {
+    "ticker": "LSIP",
+    "name": "PT Perusahaan Perkebunan London Sumatra Indonesia Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 1500.0
+  },
+  {
+    "ticker": "SIDO",
+    "name": "PT Industri Jamu dan Farmasi Sido Muncul Tbk",
+    "sector": "Kesehatan & Farmasi",
+    "base_price": 348.0
+  },
+  {
+    "ticker": "TSPC",
+    "name": "PT Tempo Scan Pacific Tbk",
+    "sector": "Distribusi",
+    "base_price": 2230.0
+  },
+  {
+    "ticker": "PRAY",
+    "name": "PT Famon Awal Bros Sedaya Tbk",
+    "sector": "Layanan Kesehatan",
+    "base_price": 670.0
+  },
+  {
+    "ticker": "PACK",
+    "name": "PT Abadi Nusantara Hijau Investama Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 318.0
+  },
+  {
+    "ticker": "ADMF",
+    "name": "PT Adira Dinamika Multi Finance Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 7800.0
+  },
+  {
+    "ticker": "SMSM",
+    "name": "PT Selamat Sempurna Tbk",
+    "sector": "Manufaktur",
+    "base_price": 1675.0
+  },
+  {
+    "ticker": "FORU",
+    "name": "PT Fortune Indonesia Tbk",
+    "sector": "Jasa Komersial",
+    "base_price": 53.0
+  },
+  {
+    "ticker": "SGER",
+    "name": "PT Sumber Global Energy Tbk",
+    "sector": "Tambang & Material",
+    "base_price": 595.0
+  },
+  {
+    "ticker": "GOOD",
+    "name": "PT Garudafood Putra Putri Jaya Tbk",
+    "sector": "Konsumer",
+    "base_price": 260.0
+  },
+  {
+    "ticker": "RAJA",
+    "name": "PT Rukun Raharja Tbk",
+    "sector": "Utilitas & Energi",
+    "base_price": 450.0
+  },
+  {
+    "ticker": "BUVA",
+    "name": "PT Bukit Uluwatu Villa Tbk",
+    "sector": "Jasa Konsumen & Ritel",
+    "base_price": 300.0
+  },
+  {
+    "ticker": "HRUM",
+    "name": "PT Harum Energy Tbk",
+    "sector": "Energi & Batubara",
+    "base_price": 650.0
+  },
+  {
+    "ticker": "SSMS",
+    "name": "PT Sawit Sumbermas Sarana Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 915.0
+  },
+  {
+    "ticker": "DUTI",
+    "name": "PT Duta Pertiwi Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 4720.0
+  },
+  {
+    "ticker": "ESSA",
+    "name": "PT ESSA Industries Indonesia Tbk",
+    "sector": "Energi & Batubara",
+    "base_price": 496.0
+  },
+  {
+    "ticker": "BTPS",
+    "name": "PT Bank BTPN Syariah Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 1100.0
+  },
+  {
+    "ticker": "BSDE",
+    "name": "PT Bumi Serpong Damai Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 396.0
+  },
+  {
+    "ticker": "CTRA",
+    "name": "PT Ciputra Development Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 446.0
+  },
+  {
+    "ticker": "CMNP",
+    "name": "PT Citra Marga Nusaphala Persada Tbk",
+    "sector": "Transportasi & Logistik",
+    "base_price": 1215.0
+  },
+  {
+    "ticker": "INDY",
+    "name": "PT Indika Energy Tbk",
+    "sector": "Energi & Batubara",
+    "base_price": 1525.0
+  },
+  {
+    "ticker": "SIMP",
+    "name": "PT Salim Ivomas Pratama Tbk",
+    "sector": "Konsumer",
+    "base_price": 545.0
+  },
+  {
+    "ticker": "ERAA",
+    "name": "PT Erajaya Swasembada Tbk",
+    "sector": "Distribusi",
+    "base_price": 488.0
+  },
+  {
+    "ticker": "CLEO",
+    "name": "PT Sariguna Primatirta Tbk",
+    "sector": "Konsumer",
+    "base_price": 326.0
+  },
+  {
+    "ticker": "MIDI",
+    "name": "PT Midi Utama Indonesia Tbk",
+    "sector": "Ritel & Perdagangan",
+    "base_price": 238.0
+  },
+  {
+    "ticker": "SMMT",
+    "name": "PT Golden Eagle Energy Tbk",
+    "sector": "Energi & Batubara",
+    "base_price": 2270.0
+  },
+  {
+    "ticker": "BBMD",
+    "name": "PT Bank Mestika Dharma Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 1955.0
+  },
+  {
+    "ticker": "PKPK",
+    "name": "PT Paragon Karya Perkasa Tbk",
+    "sector": "Industri & Infrastruktur",
+    "base_price": 6700.0
+  },
+  {
+    "ticker": "INPP",
+    "name": "PT Indonesian Paradise Property Tbk",
+    "sector": "Jasa Konsumen & Ritel",
+    "base_price": 675.0
+  },
+  {
+    "ticker": "NATO",
+    "name": "PT Olympus Strategic Indonesia Tbk",
+    "sector": "Jasa Konsumen & Ritel",
+    "base_price": 960.0
+  },
+  {
+    "ticker": "DMAS",
+    "name": "PT Puradelta Lestari Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 159.0
+  },
+  {
+    "ticker": "RISE",
+    "name": "PT Jaya Sukses Makmur Sentosa Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 472.0
+  },
+  {
+    "ticker": "ABMM",
+    "name": "PT ABM Investama Tbk",
+    "sector": "Energi & Batubara",
+    "base_price": 2800.0
+  },
+  {
+    "ticker": "BJBR",
+    "name": "PT Bank Pembangunan Daerah Jawa Barat & Banten Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 725.0
+  },
+  {
+    "ticker": "BJTM",
+    "name": "PT Bank Pembangunan Daerah Jawa Timur Tbk Class B",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 500.0
+  },
+  {
+    "ticker": "CLAY",
+    "name": "PT Citra Putra Realty Tbk",
+    "sector": "Jasa Konsumen & Ritel",
+    "base_price": 2910.0
+  },
+  {
+    "ticker": "EPMT",
+    "name": "PT Enseval Putera Megatrading Tbk",
+    "sector": "Distribusi",
+    "base_price": 2620.0
+  },
+  {
+    "ticker": "SCMA",
+    "name": "PT Surya Citra Media Tbk",
+    "sector": "Jasa Konsumen & Ritel",
+    "base_price": 133.0
+  },
+  {
+    "ticker": "ARTO",
+    "name": "PT Bank Jago Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 520.0
+  },
+  {
+    "ticker": "BOGA",
+    "name": "PT Apollo Global Interactive Tbk",
+    "sector": "Ritel & Perdagangan",
+    "base_price": 1875.0
+  },
+  {
+    "ticker": "HEAL",
+    "name": "PT Medikaloka Hermina Tbk",
+    "sector": "Layanan Kesehatan",
+    "base_price": 484.0
+  },
+  {
+    "ticker": "RMKE",
+    "name": "PT RMK Energy Tbk",
+    "sector": "Distribusi",
+    "base_price": 312.0
+  },
+  {
+    "ticker": "SGRO",
+    "name": "PT Prime Agri Resources Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 3840.0
+  },
+  {
+    "ticker": "BKSL",
+    "name": "PT Sentul City Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 38.0
+  },
+  {
+    "ticker": "TCPI",
+    "name": "PT Transcoal Pacific",
+    "sector": "Transportasi & Logistik",
+    "base_price": 1355.0
+  },
+  {
+    "ticker": "RATU",
+    "name": "PT Raharja Energi Cepu Tbk",
+    "sector": "Lainnya",
+    "base_price": 2100.0
+  },
+  {
+    "ticker": "BIKE",
+    "name": "PT Bhineka Inovasi Ketahanan Energi Tbk",
+    "sector": "Distribusi",
+    "base_price": 4970.0
+  },
+  {
+    "ticker": "TLDN",
+    "name": "PT Teladan Prima Agro Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 496.0
+  },
+  {
+    "ticker": "TMAS",
+    "name": "PT Temas Tbk",
+    "sector": "Transportasi & Logistik",
+    "base_price": 111.0
+  },
+  {
+    "ticker": "BMAS",
+    "name": "PT Bank Kasikorn Indonesia Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 272.0
+  },
+  {
+    "ticker": "HRTA",
+    "name": "PT Hartadinata Abadi Tbk",
+    "sector": "Barang Konsumen",
+    "base_price": 1370.0
+  },
+  {
+    "ticker": "RLCO",
+    "name": "PT Abadi Lestari Indonesia Tbk",
+    "sector": "Kesehatan & Farmasi",
+    "base_price": 1995.0
+  },
+  {
+    "ticker": "BBKP",
+    "name": "PT Bank KB Indonesia Tbk Class B",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 34.0
+  },
+  {
+    "ticker": "SHIP",
+    "name": "PT Sillo Maritime Perdana Tbk",
+    "sector": "Transportasi & Logistik",
+    "base_price": 2270.0
+  },
+  {
+    "ticker": "ACES",
+    "name": "PT Aspirasi Hidup Indonesia Tbk",
+    "sector": "Ritel & Perdagangan",
+    "base_price": 356.0
+  },
+  {
+    "ticker": "MSIN",
+    "name": "PT MNC Digital Entertainment Tbk",
+    "sector": "Jasa Konsumen & Ritel",
+    "base_price": 99.0
+  },
+  {
+    "ticker": "POLU",
+    "name": "PT Golden Flower Tbk",
+    "sector": "Konsumer",
+    "base_price": 7700.0
+  },
+  {
+    "ticker": "VICI",
+    "name": "PT Victoria Care Indonesia Tbk",
+    "sector": "Konsumer",
+    "base_price": 825.0
+  },
+  {
+    "ticker": "CNMA",
+    "name": "PT Nusantara Sejahtera Raya Tbk",
+    "sector": "Jasa Konsumen & Ritel",
+    "base_price": 69.0
+  },
+  {
+    "ticker": "TFCO",
+    "name": "PT Tifico Fiber Indonesia, Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 1200.0
+  },
+  {
+    "ticker": "YULE",
+    "name": "PT Yulie Sekuritas Indonesia Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 3600.0
+  },
+  {
+    "ticker": "MTLA",
+    "name": "PT Metropolitan Land Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 695.0
+  },
+  {
+    "ticker": "UNIC",
+    "name": "PT Unggul Indah Cahaya Tbk",
+    "sector": "Konsumer",
+    "base_price": 13800.0
+  },
+  {
+    "ticker": "PNLF",
+    "name": "PT Panin Financial Tbk",
+    "sector": "Jasa Komersial",
+    "base_price": 162.0
+  },
+  {
+    "ticker": "BIPI",
+    "name": "PT Astrindo Nusantara Infrastruktur Tbk",
+    "sector": "Energi & Batubara",
+    "base_price": 80.0
+  },
+  {
+    "ticker": "MTDL",
+    "name": "PT Metrodata Electronics Tbk",
+    "sector": "Elektronik & Teknologi",
+    "base_price": 412.0
+  },
+  {
+    "ticker": "DMND",
+    "name": "PT Diamond Food Indonesia Tbk",
+    "sector": "Konsumer",
+    "base_price": 545.0
+  },
+  {
+    "ticker": "SSIA",
+    "name": "PT Surya Semesta Internusa Tbk",
+    "sector": "Industri & Infrastruktur",
+    "base_price": 1090.0
+  },
+  {
+    "ticker": "SMDR",
+    "name": "PT Samudera Indonesia Tbk",
+    "sector": "Transportasi & Logistik",
+    "base_price": 310.0
+  },
+  {
+    "ticker": "GMFI",
+    "name": "PT Garuda Maintenance Facility Aero Asia Tbk",
+    "sector": "Transportasi & Logistik",
+    "base_price": 39.0
+  },
+  {
+    "ticker": "APIC",
+    "name": "PT Pacific Strategic Financial Tbk Class A",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 430.0
+  },
+  {
+    "ticker": "FORE",
+    "name": "PT Fore Kopi Indonesia Tbk",
+    "sector": "Jasa Konsumen & Ritel",
+    "base_price": 550.0
+  },
+  {
+    "ticker": "COIN",
+    "name": "PT Indokripto Koin Semesta Tbk",
+    "sector": "Lainnya",
+    "base_price": 334.0
+  },
+  {
+    "ticker": "PBID",
+    "name": "PT Panca Budi Idaman Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 615.0
+  },
+  {
+    "ticker": "OMED",
+    "name": "PT Jayamas Medica Industri Tbk",
+    "sector": "Kesehatan & Farmasi",
+    "base_price": 172.0
+  },
+  {
+    "ticker": "BALI",
+    "name": "PT Bali Towerindo Sentra Tbk",
+    "sector": "Industri & Infrastruktur",
+    "base_price": 1125.0
+  },
+  {
+    "ticker": "ALDO",
+    "name": "PT Alkindo Naratama Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 1825.0
+  },
+  {
+    "ticker": "MPMX",
+    "name": "PT Mitra Pinasthika Mustika Tbk",
+    "sector": "Distribusi",
+    "base_price": 1065.0
+  },
+  {
+    "ticker": "TGKA",
+    "name": "PT Tigaraksa Satria Tbk",
+    "sector": "Distribusi",
+    "base_price": 4720.0
+  },
+  {
+    "ticker": "ELSA",
+    "name": "PT Elnusa Tbk",
+    "sector": "Energi & Batubara",
+    "base_price": 615.0
+  },
+  {
+    "ticker": "DRMA",
+    "name": "PT Dharma Polimetal Tbk",
+    "sector": "Manufaktur",
+    "base_price": 930.0
+  },
+  {
+    "ticker": "TUGU",
+    "name": "PT Asuransi Tugu Pratama Indonesia Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 1205.0
+  },
+  {
+    "ticker": "WIFI",
+    "name": "PT Solusi Sinergi Digital Tbk",
+    "sector": "Teknologi",
+    "base_price": 785.0
+  },
+  {
+    "ticker": "CYBR",
+    "name": "PT ITSEC Asia Tbk",
+    "sector": "Teknologi",
+    "base_price": 346.0
+  },
+  {
+    "ticker": "SMRA",
+    "name": "PT Summarecon Agung Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 258.0
+  },
+  {
+    "ticker": "MAYA",
+    "name": "PT Bank Mayapada Internasional Tbk Class A",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 158.0
+  },
+  {
+    "ticker": "ANJT",
+    "name": "PT Austindo Nusantara Jaya Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 1240.0
+  },
+  {
+    "ticker": "MBSS",
+    "name": "PT Mitrabahtera Segara Sejati Tbk",
+    "sector": "Transportasi & Logistik",
+    "base_price": 2260.0
+  },
+  {
+    "ticker": "SURE",
+    "name": "PT Super Energy Tbk",
+    "sector": "Energi & Batubara",
+    "base_price": 2700.0
+  },
+  {
+    "ticker": "ELPI",
+    "name": "PT Pelayaran Nasional Ekalya Purnamasari Tbk",
+    "sector": "Transportasi & Logistik",
+    "base_price": 426.0
+  },
+  {
+    "ticker": "DKFT",
+    "name": "PT Central Omega Resources Tbk",
+    "sector": "Tambang & Material",
+    "base_price": 725.0
+  },
+  {
+    "ticker": "TRIM",
+    "name": "PT Trimegah Sekuritas Indonesia Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 570.0
+  },
+  {
+    "ticker": "BPII",
+    "name": "PT Batavia Prosperindo Internasional Tbk",
+    "sector": "Jasa Komersial",
+    "base_price": 402.0
+  },
+  {
+    "ticker": "GGRP",
+    "name": "PT Gunung Raja Paksi Tbk",
+    "sector": "Tambang & Material",
+    "base_price": 318.0
+  },
+  {
+    "ticker": "HATM",
+    "name": "PT Habco Trans Maritima Tbk",
+    "sector": "Transportasi & Logistik",
+    "base_price": 404.0
+  },
+  {
+    "ticker": "GJTL",
+    "name": "PT Gajah Tunggal Tbk",
+    "sector": "Barang Konsumen",
+    "base_price": 1110.0
+  },
+  {
+    "ticker": "SAME",
+    "name": "PT Sarana Meditama Metropolitan Tbk",
+    "sector": "Layanan Kesehatan",
+    "base_price": 212.0
+  },
+  {
+    "ticker": "UNSP",
+    "name": "PT Bakrie Sumatera Plantations Tbk",
+    "sector": "Distribusi",
+    "base_price": 230.0
+  },
+  {
+    "ticker": "TOTL",
+    "name": "PT Total Bangun Persada Tbk",
+    "sector": "Industri & Infrastruktur",
+    "base_price": 1130.0
+  },
+  {
+    "ticker": "ARKO",
+    "name": "PT Arkora Hydro Tbk",
+    "sector": "Industri & Infrastruktur",
+    "base_price": 1235.0
+  },
+  {
+    "ticker": "JTPE",
+    "name": "PT Jasuindo Tiga Perkasa Tbk",
+    "sector": "Jasa Komersial",
+    "base_price": 540.0
+  },
+  {
+    "ticker": "MARK",
+    "name": "PT Mark Dynamics Indonesia Tbk",
+    "sector": "Tambang & Material",
+    "base_price": 970.0
+  },
+  {
+    "ticker": "CASS",
+    "name": "PT Cahaya Aero Services Tbk",
+    "sector": "Transportasi & Logistik",
+    "base_price": 1830.0
+  },
+  {
+    "ticker": "KRAS",
+    "name": "PT Krakatau Steel (Persero) Tbk Class B",
+    "sector": "Tambang & Material",
+    "base_price": 192.0
+  },
+  {
+    "ticker": "BULL",
+    "name": "PT Buana Lintas Lautan Tbk",
+    "sector": "Transportasi & Logistik",
+    "base_price": 234.0
+  },
+  {
+    "ticker": "ARNA",
+    "name": "PT Arwana Citramulia Tbk",
+    "sector": "Manufaktur",
+    "base_price": 505.0
+  },
+  {
+    "ticker": "MKAP",
+    "name": "PT Multikarya Asia Pasifik Raya Tbk",
+    "sector": "Manufaktur",
+    "base_price": 1135.0
+  },
+  {
+    "ticker": "INET",
+    "name": "PT Sinergi Inti Andalan Prima Tbk",
+    "sector": "Telekomunikasi & Media",
+    "base_price": 160.0
+  },
+  {
+    "ticker": "LPPF",
+    "name": "PT MDS Retailing Tbk Class A",
+    "sector": "Ritel & Perdagangan",
+    "base_price": 1630.0
+  },
+  {
+    "ticker": "BIRD",
+    "name": "PT Blue Bird Tbk",
+    "sector": "Transportasi & Logistik",
+    "base_price": 1470.0
+  },
+  {
+    "ticker": "PALM",
+    "name": "PT Provident Investasi Bersama Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 220.0
+  },
+  {
+    "ticker": "PSGO",
+    "name": "PT Palma Serasih Tbk.",
+    "sector": "Konsumer",
+    "base_price": 182.0
+  },
+  {
+    "ticker": "MSTI",
+    "name": "PT Mastersystem Infotama Tbk",
+    "sector": "Teknologi",
+    "base_price": 1030.0
+  },
+  {
+    "ticker": "WIIM",
+    "name": "PT Wismilak Inti Makmur Tbk",
+    "sector": "Konsumer",
+    "base_price": 1565.0
+  },
+  {
+    "ticker": "KEJU",
+    "name": "PT Mulia Boga Raya Tbk",
+    "sector": "Konsumer",
+    "base_price": 555.0
+  },
+  {
+    "ticker": "VICO",
+    "name": "PT Victoria Investama Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 140.0
+  },
+  {
+    "ticker": "TOBA",
+    "name": "PT TBS Energi Utama Tbk",
+    "sector": "Industri & Infrastruktur",
+    "base_price": 366.0
+  },
+  {
+    "ticker": "SOCI",
+    "name": "PT Soechi Lines Tbk",
+    "sector": "Transportasi & Logistik",
+    "base_price": 382.0
+  },
+  {
+    "ticker": "MASB",
+    "name": "PT Bank Multiarta Sentosa Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 2220.0
+  },
+  {
+    "ticker": "KEEN",
+    "name": "PT Kencana Energi Lestari Tbk",
+    "sector": "Utilitas & Energi",
+    "base_price": 810.0
+  },
+  {
+    "ticker": "TBLA",
+    "name": "PT Tunas Baru Lampung Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 515.0
+  },
+  {
+    "ticker": "ASGR",
+    "name": "PT Astra Graphia Tbk",
+    "sector": "Teknologi",
+    "base_price": 2250.0
+  },
+  {
+    "ticker": "AMAR",
+    "name": "PT Bank Amar Indonesia Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 162.0
+  },
+  {
+    "ticker": "NOBU",
+    "name": "PT Bank Nationalnobu Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 390.0
+  },
+  {
+    "ticker": "JECX",
+    "name": "PT Nitrasanata Dharma Tbk",
+    "sector": "Layanan Kesehatan",
+    "base_price": 910.0
+  },
+  {
+    "ticker": "ABDA",
+    "name": "PT Asuransi Bina Dana Arta Tbk Class A",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 4740.0
+  },
+  {
+    "ticker": "BANK",
+    "name": "PT Bank Aladin Syariah Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 196.0
+  },
+  {
+    "ticker": "PRDA",
+    "name": "PT Prodia Widyahusada Tbk",
+    "sector": "Layanan Kesehatan",
+    "base_price": 3200.0
+  },
+  {
+    "ticker": "DAYA",
+    "name": "PT Duta Intidaya Tbk",
+    "sector": "Ritel & Perdagangan",
+    "base_price": 1200.0
+  },
+  {
+    "ticker": "BEEF",
+    "name": "PT Estika Tata Tiara Tbk",
+    "sector": "Konsumer",
+    "base_price": 344.0
+  },
+  {
+    "ticker": "RDTX",
+    "name": "PT Roda Vivatex Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 535.0
+  },
+  {
+    "ticker": "LPKR",
+    "name": "PT Lippo Karawaci Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 39.0
+  },
+  {
+    "ticker": "SMIL",
+    "name": "PT Sarana Mitra Luas Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 316.0
+  },
+  {
+    "ticker": "NIRO",
+    "name": "PT City Retail Developments Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 120.0
+  },
+  {
+    "ticker": "KPIG",
+    "name": "PT MNC Tourism Indonesia Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 27.0
+  },
+  {
+    "ticker": "ISSP",
+    "name": "PT Steel Pipe Industry of Indonesia Tbk",
+    "sector": "Tambang & Material",
+    "base_price": 398.0
+  },
+  {
+    "ticker": "OMRE",
+    "name": "PT Indonesia Prima Property Tbk",
+    "sector": "Jasa Konsumen & Ritel",
+    "base_price": 870.0
+  },
+  {
+    "ticker": "JSPT",
+    "name": "PT Jakarta Setiabudi Internasional Tbk",
+    "sector": "Jasa Konsumen & Ritel",
+    "base_price": 1215.0
+  },
+  {
+    "ticker": "CBUT",
+    "name": "PT Citra Borneo Utama Tbk",
+    "sector": "Konsumer",
+    "base_price": 850.0
+  },
+  {
+    "ticker": "IMAS",
+    "name": "PT Indomobil Sukses Internasional Tbk",
+    "sector": "Barang Konsumen",
+    "base_price": 680.0
+  },
+  {
+    "ticker": "ARGO",
+    "name": "PT Argo Pantes Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 790.0
+  },
+  {
+    "ticker": "AGRO",
+    "name": "PT Bank Raya Indonesia Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 109.0
+  },
+  {
+    "ticker": "ROCK",
+    "name": "PT Rockfields Properti Indonesia Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 1895.0
+  },
+  {
+    "ticker": "AGRS",
+    "name": "PT Bank IBK Indonesia Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 55.0
+  },
+  {
+    "ticker": "PNGO",
+    "name": "PT AEP Pinago Plantations Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 3350.0
+  },
+  {
+    "ticker": "DAAZ",
+    "name": "PT Daaz Bara Lestari Tbk",
+    "sector": "Distribusi",
+    "base_price": 1280.0
+  },
+  {
+    "ticker": "SFAN",
+    "name": "PT Surya Fajar Capital Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 1900.0
+  },
+  {
+    "ticker": "SAMF",
+    "name": "PT Saraswanti Anugerah Makmur Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 246.0
+  },
+  {
+    "ticker": "MGRO",
+    "name": "PT Mahkota Group Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 715.0
+  },
+  {
+    "ticker": "MDLA",
+    "name": "PT Medela Potentia Tbk",
+    "sector": "Distribusi",
+    "base_price": 183.0
+  },
+  {
+    "ticker": "HEXA",
+    "name": "PT Hexindo Adiperkasa Tbk",
+    "sector": "Distribusi",
+    "base_price": 3000.0
+  },
+  {
+    "ticker": "BWPT",
+    "name": "PT Eagle High Plantations Tbk.",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 79.0
+  },
+  {
+    "ticker": "TRUK",
+    "name": "PT Guna Timur Raya Tbk",
+    "sector": "Transportasi & Logistik",
+    "base_price": 4890.0
+  },
+  {
+    "ticker": "FILM",
+    "name": "PT MD Entertainment Tbk",
+    "sector": "Jasa Konsumen & Ritel",
+    "base_price": 202.0
+  },
+  {
+    "ticker": "VOKS",
+    "name": "PT Voksel Electric Tbk",
+    "sector": "Manufaktur",
+    "base_price": 675.0
+  },
+  {
+    "ticker": "PSKT",
+    "name": "PT Red Planet Indonesia Tbk",
+    "sector": "Jasa Konsumen & Ritel",
+    "base_price": 230.0
+  },
+  {
+    "ticker": "PNIN",
+    "name": "PT Paninvest Tbk",
+    "sector": "Jasa Konsumen & Ritel",
+    "base_price": 575.0
+  },
+  {
+    "ticker": "LPCK",
+    "name": "PT Lippo Cikarang Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 486.0
+  },
+  {
+    "ticker": "ROTI",
+    "name": "PT Nippon Indosari Corpindo Tbk",
+    "sector": "Konsumer",
+    "base_price": 398.0
+  },
+  {
+    "ticker": "INPC",
+    "name": "PT Bank Artha Graha Internasional Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 117.0
+  },
+  {
+    "ticker": "BNBA",
+    "name": "PT Bank Bumi Arta Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 715.0
+  },
+  {
+    "ticker": "IATA",
+    "name": "PT Karya Pacific Energy Tbk",
+    "sector": "Distribusi",
+    "base_price": 81.0
+  },
+  {
+    "ticker": "WINS",
+    "name": "PT Wintermar Offshore Marine Tbk",
+    "sector": "Transportasi & Logistik",
+    "base_price": 520.0
+  },
+  {
+    "ticker": "PORT",
+    "name": "PT Nusantara Pelabuhan Handal Tbk",
+    "sector": "Transportasi & Logistik",
+    "base_price": 810.0
+  },
+  {
+    "ticker": "UANG",
+    "name": "PT Pakuan Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 1980.0
+  },
+  {
+    "ticker": "MAPB",
+    "name": "PT Map Boga Adiperkasa Tbk",
+    "sector": "Jasa Konsumen & Ritel",
+    "base_price": 1000.0
+  },
+  {
+    "ticker": "CENT",
+    "name": "PT Centratama Telekomunikasi Indonesia Tbk",
+    "sector": "Telekomunikasi & Media",
+    "base_price": 73.0
+  },
+  {
+    "ticker": "RALS",
+    "name": "PT Ramayana Lestari Sentosa Tbk",
+    "sector": "Ritel & Perdagangan",
+    "base_price": 368.0
+  },
+  {
+    "ticker": "SDRA",
+    "name": "PT Bank Woori Saudara Indonesia 1906 Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 151.0
+  },
+  {
+    "ticker": "AYAM",
+    "name": "PT Janu Putra Sejahtera Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 585.0
+  },
+  {
+    "ticker": "KIJA",
+    "name": "PT Kawasan Industri Jababeka Tbk Class A",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 110.0
+  },
+  {
+    "ticker": "GOLF",
+    "name": "PT Intra Golflink Resorts Tbk",
+    "sector": "Jasa Komersial",
+    "base_price": 114.0
+  },
+  {
+    "ticker": "NICL",
+    "name": "PT PAM Mineral Tbk",
+    "sector": "Tambang & Material",
+    "base_price": 204.0
+  },
+  {
+    "ticker": "SKRN",
+    "name": "PT Superkrane Mitra Utama",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 304.0
+  },
+  {
+    "ticker": "MDIA",
+    "name": "PT Intermedia Capital Tbk",
+    "sector": "Jasa Konsumen & Ritel",
+    "base_price": 55.0
+  },
+  {
+    "ticker": "ARII",
+    "name": "PT Atlas Resources Tbk",
+    "sector": "Energi & Batubara",
+    "base_price": 575.0
+  },
+  {
+    "ticker": "MYOH",
+    "name": "PT Samindo Resources Tbk",
+    "sector": "Energi & Batubara",
+    "base_price": 990.0
+  },
+  {
+    "ticker": "MBAP",
+    "name": "PT Mitrabara Adiperdana Tbk",
+    "sector": "Energi & Batubara",
+    "base_price": 1805.0
+  },
+  {
+    "ticker": "FPNI",
+    "name": "PT Lotte Chemical Titan Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 372.0
+  },
+  {
+    "ticker": "SCCO",
+    "name": "PT Supreme Cable Manufacturing & Commerce Tbk",
+    "sector": "Manufaktur",
+    "base_price": 2630.0
+  },
+  {
+    "ticker": "BUKK",
+    "name": "PT Bukaka Teknik Utama Tbk",
+    "sector": "Manufaktur",
+    "base_price": 790.0
+  },
+  {
+    "ticker": "FISH",
+    "name": "PT FKS Multi Agro Tbk",
+    "sector": "Konsumer",
+    "base_price": 434.0
+  },
+  {
+    "ticker": "LINK",
+    "name": "PT Link Net Tbk",
+    "sector": "Telekomunikasi & Media",
+    "base_price": 740.0
+  },
+  {
+    "ticker": "MAHA",
+    "name": "PT Mandiri Herindo Adiperkasa Tbk",
+    "sector": "Energi & Batubara",
+    "base_price": 127.0
+  },
+  {
+    "ticker": "MCOR",
+    "name": "PT Bank China Construction Bank Indonesia Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 56.0
+  },
+  {
+    "ticker": "BRAM",
+    "name": "PT Indo Kordsa Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 4600.0
+  },
+  {
+    "ticker": "BLTZ",
+    "name": "PT Graha Layar Prima Tbk Class C",
+    "sector": "Jasa Konsumen & Ritel",
+    "base_price": 2450.0
+  },
+  {
+    "ticker": "TEBE",
+    "name": "PT Dana Brata Luhur Tbk",
+    "sector": "Industri & Infrastruktur",
+    "base_price": 1950.0
+  },
+  {
+    "ticker": "KINO",
+    "name": "PT Kino Indonesia Tbk",
+    "sector": "Konsumer",
+    "base_price": 1375.0
+  },
+  {
+    "ticker": "BESS",
+    "name": "PT Batulicin Nusantara Maritim Tbk",
+    "sector": "Transportasi & Logistik",
+    "base_price": 585.0
+  },
+  {
+    "ticker": "MSJA",
+    "name": "PT Multi Spunindo Jaya Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 340.0
+  },
+  {
+    "ticker": "KAEF",
+    "name": "PT Kimia Farma (Persero) Tbk Class B",
+    "sector": "Kesehatan & Farmasi",
+    "base_price": 342.0
+  },
+  {
+    "ticker": "APLN",
+    "name": "PT Agung Podomoro Land Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 81.0
+  },
+  {
+    "ticker": "CPRO",
+    "name": "PT Central Proteina Prima Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 32.0
+  },
+  {
+    "ticker": "BBYB",
+    "name": "PT Bank Neo Commerce Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 159.0
+  },
+  {
+    "ticker": "AMAG",
+    "name": "PT Asuransi Multi Artha Guna Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 376.0
+  },
+  {
+    "ticker": "BLES",
+    "name": "PT Superior Prima Sukses Tbk",
+    "sector": "Tambang & Material",
+    "base_price": 200.0
+  },
+  {
+    "ticker": "BCIC",
+    "name": "PT Bank JTrust Indonesia Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 108.0
+  },
+  {
+    "ticker": "PBSA",
+    "name": "PT Paramita Bangun Sarana Tbk",
+    "sector": "Industri & Infrastruktur",
+    "base_price": 306.0
+  },
+  {
+    "ticker": "ASRI",
+    "name": "PT Alam Sutera Realty Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 94.0
+  },
+  {
+    "ticker": "LPGI",
+    "name": "PT Lippo General Insurance Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 605.0
+  },
+  {
+    "ticker": "IPCC",
+    "name": "PT Indonesia Kendaraan Terminal Tbk",
+    "sector": "Transportasi & Logistik",
+    "base_price": 1000.0
+  },
+  {
+    "ticker": "BGTG",
+    "name": "PT Bank Ganesha Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 76.0
+  },
+  {
+    "ticker": "SMDM",
+    "name": "PT Suryamas Dutamakmur Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 380.0
+  },
+  {
+    "ticker": "ALKA",
+    "name": "PT Alakasa Industrindo, Tbk Class A",
+    "sector": "Tambang & Material",
+    "base_price": 3920.0
+  },
+  {
+    "ticker": "BMHS",
+    "name": "PT Bundamedik Tbk",
+    "sector": "Layanan Kesehatan",
+    "base_price": 204.0
+  },
+  {
+    "ticker": "KMTR",
+    "name": "PT Kirana Megatara Tbk",
+    "sector": "Manufaktur",
+    "base_price": 210.0
+  },
+  {
+    "ticker": "BISI",
+    "name": "PT BISI International Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 580.0
+  },
+  {
+    "ticker": "ASSA",
+    "name": "PT Adi Sarana Armada Tbk",
+    "sector": "Transportasi & Logistik",
+    "base_price": 466.0
+  },
+  {
+    "ticker": "BOLT",
+    "name": "PT Garuda Metalindo Tbk",
+    "sector": "Manufaktur",
+    "base_price": 745.0
+  },
+  {
+    "ticker": "IFII",
+    "name": "PT Indonesia Fibreboard Industry Tbk",
+    "sector": "Tambang & Material",
+    "base_price": 186.0
+  },
+  {
+    "ticker": "DVLA",
+    "name": "PT Darya-Varia Laboratoria Tbk",
+    "sector": "Kesehatan & Farmasi",
+    "base_price": 1520.0
+  },
+  {
+    "ticker": "JAWA",
+    "name": "PT Jaya Agra Wattie Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 103.0
+  },
+  {
+    "ticker": "BACA",
+    "name": "PT Bank Capital Indonesia Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 86.0
+  },
+  {
+    "ticker": "PSSI",
+    "name": "PT IMC Pelita Logistik Tbk",
+    "sector": "Transportasi & Logistik",
+    "base_price": 316.0
+  },
+  {
+    "ticker": "IFSH",
+    "name": "PT Ifishdeco Tbk",
+    "sector": "Tambang & Material",
+    "base_price": 785.0
+  },
+  {
+    "ticker": "MTMH",
+    "name": "PT Murni Sadar Tbk",
+    "sector": "Layanan Kesehatan",
+    "base_price": 805.0
+  },
+  {
+    "ticker": "CTBN",
+    "name": "PT Citra Tubindo Tbk",
+    "sector": "Industri & Infrastruktur",
+    "base_price": 2030.0
+  },
+  {
+    "ticker": "VISI",
+    "name": "PT Satu Visi Putra Tbk",
+    "sector": "Distribusi",
+    "base_price": 505.0
+  },
+  {
+    "ticker": "DNAR",
+    "name": "PT Bank Oke Indonesia Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 98.0
+  },
+  {
+    "ticker": "MMLP",
+    "name": "PT Mega Manunggal Property Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 232.0
+  },
+  {
+    "ticker": "BEKS",
+    "name": "PT Bank Pembangunan Daerah Banten (Perseroda) Tbk Class A",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 28.0
+  },
+  {
+    "ticker": "INDR",
+    "name": "PT Indo-Rama Synthetics Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 2460.0
+  },
+  {
+    "ticker": "NICK",
+    "name": "PT Charnic Capital Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 2450.0
+  },
+  {
+    "ticker": "PMJS",
+    "name": "PT Putra Mandiri Jembar Tbk",
+    "sector": "Ritel & Perdagangan",
+    "base_price": 117.0
+  },
+  {
+    "ticker": "EURO",
+    "name": "PT Estee Gold Feet Tbk",
+    "sector": "Konsumer",
+    "base_price": 620.0
+  },
+  {
+    "ticker": "DGWG",
+    "name": "PT Delta Giri Wacana Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 262.0
+  },
+  {
+    "ticker": "SPTO",
+    "name": "PT Surya Pertiwi Tbk",
+    "sector": "Distribusi",
+    "base_price": 575.0
+  },
+  {
+    "ticker": "IRSX",
+    "name": "PT Folago Global Nusantara Tbk",
+    "sector": "Teknologi",
+    "base_price": 248.0
+  },
+  {
+    "ticker": "UCID",
+    "name": "PT Uni-Charm Indonesia Tbk",
+    "sector": "Konsumer",
+    "base_price": 362.0
+  },
+  {
+    "ticker": "ERAL",
+    "name": "PT Sinar Eka Selaras Tbk",
+    "sector": "Ritel & Perdagangan",
+    "base_price": 286.0
+  },
+  {
+    "ticker": "KKGI",
+    "name": "PT Resource Alam Indonesia Tbk",
+    "sector": "Energi & Batubara",
+    "base_price": 330.0
+  },
+  {
+    "ticker": "MERK",
+    "name": "PT Merck Tbk",
+    "sector": "Kesehatan & Farmasi",
+    "base_price": 3380.0
+  },
+  {
+    "ticker": "DOOH",
+    "name": "PT Era Media Sejahtera Tbk",
+    "sector": "Jasa Komersial",
+    "base_price": 188.0
+  },
+  {
+    "ticker": "CFIN",
+    "name": "PT Clipan Finance Indonesia Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 370.0
+  },
+  {
+    "ticker": "RONY",
+    "name": "PT Aracord Nusantara Group Tbk",
+    "sector": "Industri & Infrastruktur",
+    "base_price": 1135.0
+  },
+  {
+    "ticker": "SUNI",
+    "name": "PT Sunindo Pratama Tbk",
+    "sector": "Energi & Batubara",
+    "base_price": 595.0
+  },
+  {
+    "ticker": "IMJS",
+    "name": "PT Indomobil Multi Jasa Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 133.0
+  },
+  {
+    "ticker": "BKSW",
+    "name": "PT Bank QNB Indonesia Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 41.0
+  },
+  {
+    "ticker": "HUMI",
+    "name": "PT Humpuss Maritim Internasional Tbk",
+    "sector": "Transportasi & Logistik",
+    "base_price": 81.0
+  },
+  {
+    "ticker": "DWGL",
+    "name": "PT Dwi Guna Laksana Tbk",
+    "sector": "Energi & Batubara",
+    "base_price": 148.0
+  },
+  {
+    "ticker": "CBRE",
+    "name": "PT Cakra Buana Resources Energi Tbk",
+    "sector": "Transportasi & Logistik",
+    "base_price": 284.0
+  },
+  {
+    "ticker": "FUTR",
+    "name": "PT Futura Energi Global Tbk",
+    "sector": "Jasa Komersial",
+    "base_price": 186.0
+  },
+  {
+    "ticker": "AMFG",
+    "name": "PT Asahimas Flat Glass Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 3250.0
+  },
+  {
+    "ticker": "INDS",
+    "name": "PT Indospring Tbk",
+    "sector": "Manufaktur",
+    "base_price": 212.0
+  },
+  {
+    "ticker": "CSAP",
+    "name": "PT Catur Sentosa Adiprana Tbk",
+    "sector": "Distribusi",
+    "base_price": 244.0
+  },
+  {
+    "ticker": "TRST",
+    "name": "PT Trias Sentosa, Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 488.0
+  },
+  {
+    "ticker": "MINA",
+    "name": "PT Sanurhasta Mitra Tbk.",
+    "sector": "Jasa Konsumen & Ritel",
+    "base_price": 139.0
+  },
+  {
+    "ticker": "FMII",
+    "name": "PT Fortune Mate Indonesia Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 218.0
+  },
+  {
+    "ticker": "MKTR",
+    "name": "PT Menthobi Karyatama Raya Tbk",
+    "sector": "Jasa Komersial",
+    "base_price": 113.0
+  },
+  {
+    "ticker": "KETR",
+    "name": "PT Ketrosden Triasmitra Tbk",
+    "sector": "Industri & Infrastruktur",
+    "base_price": 490.0
+  },
+  {
+    "ticker": "DLTA",
+    "name": "PT Delta Djakarta Tbk",
+    "sector": "Konsumer",
+    "base_price": 1730.0
+  },
+  {
+    "ticker": "PNBS",
+    "name": "PT Bank Panin Dubai Syariah Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 35.0
+  },
+  {
+    "ticker": "IPCM",
+    "name": "PT Jasa Armada Indonesia Tbk",
+    "sector": "Transportasi & Logistik",
+    "base_price": 256.0
+  },
+  {
+    "ticker": "PYFA",
+    "name": "PT Pyridam Farma Tbk",
+    "sector": "Kesehatan & Farmasi",
+    "base_price": 117.0
+  },
+  {
+    "ticker": "FAST",
+    "name": "PT Fast Food Indonesia Tbk",
+    "sector": "Jasa Konsumen & Ritel",
+    "base_price": 334.0
+  },
+  {
+    "ticker": "CSRA",
+    "name": "PT Cisadane Sawit Raya Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 655.0
+  },
+  {
+    "ticker": "NICE",
+    "name": "PT Adhi Kartiko Pratama Tbk",
+    "sector": "Tambang & Material",
+    "base_price": 212.0
+  },
+  {
+    "ticker": "BVIC",
+    "name": "PT Bank Victoria International Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 70.0
+  },
+  {
+    "ticker": "SONA",
+    "name": "PT Sona Topas Tourism Industry Tbk",
+    "sector": "Ritel & Perdagangan",
+    "base_price": 2030.0
+  },
+  {
+    "ticker": "KBLI",
+    "name": "PT KMI Wire & Cable Tbk Class A",
+    "sector": "Manufaktur",
+    "base_price": 328.0
+  },
+  {
+    "ticker": "HERO",
+    "name": "PT DFI Retail Nusantara Tbk",
+    "sector": "Ritel & Perdagangan",
+    "base_price": 314.0
+  },
+  {
+    "ticker": "DEPO",
+    "name": "PT Caturkarda Depo Bangunan Tbk",
+    "sector": "Ritel & Perdagangan",
+    "base_price": 208.0
+  },
+  {
+    "ticker": "CEKA",
+    "name": "PT Wilmar Cahaya Indonesia Tbk",
+    "sector": "Konsumer",
+    "base_price": 2190.0
+  },
+  {
+    "ticker": "DOID",
+    "name": "PT BUMA Internasional Grup Tbk",
+    "sector": "Energi & Batubara",
+    "base_price": 185.0
+  },
+  {
+    "ticker": "POLI",
+    "name": "PT Pollux Hotels Group Tbk",
+    "sector": "Barang Konsumen",
+    "base_price": 625.0
+  },
+  {
+    "ticker": "BHIT",
+    "name": "PT MNC Asia Holding Tbk",
+    "sector": "Jasa Konsumen & Ritel",
+    "base_price": 15.0
+  },
+  {
+    "ticker": "ASLI",
+    "name": "PT Asri Karya Lestari Tbk",
+    "sector": "Industri & Infrastruktur",
+    "base_price": 230.0
+  },
+  {
+    "ticker": "MMIX",
+    "name": "PT Multi Medika Internasional Tbk",
+    "sector": "Distribusi",
+    "base_price": 226.0
+  },
+  {
+    "ticker": "ACST",
+    "name": "PT Acset Indonusa Tbk",
+    "sector": "Industri & Infrastruktur",
+    "base_price": 71.0
+  },
+  {
+    "ticker": "CARS",
+    "name": "PT Industri dan Perdagangan Bintraco Dharma Tbk",
+    "sector": "Ritel & Perdagangan",
+    "base_price": 83.0
+  },
+  {
+    "ticker": "LTLS",
+    "name": "PT Lautan Luas Tbk",
+    "sector": "Distribusi",
+    "base_price": 795.0
+  },
+  {
+    "ticker": "SMBR",
+    "name": "PT Semen Baturaja (Persero) Tbk Class B",
+    "sector": "Tambang & Material",
+    "base_price": 118.0
+  },
+  {
+    "ticker": "JKON",
+    "name": "PT Jaya Konstruksi Manggala Pratama Tbk",
+    "sector": "Industri & Infrastruktur",
+    "base_price": 72.0
+  },
+  {
+    "ticker": "SKLT",
+    "name": "PT Sekar Laut Tbk",
+    "sector": "Konsumer",
+    "base_price": 176.0
+  },
+  {
+    "ticker": "PTSN",
+    "name": "PT Sat Nusapersada Tbk",
+    "sector": "Elektronik & Teknologi",
+    "base_price": 218.0
+  },
+  {
+    "ticker": "MAIN",
+    "name": "PT Malindo Feedmill Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 530.0
+  },
+  {
+    "ticker": "NETV",
+    "name": "PT MDTV Media Technologies Tbk",
+    "sector": "Jasa Komersial",
+    "base_price": 28.0
+  },
+  {
+    "ticker": "RANS",
+    "name": "PT Rans Entertainmen Indonesia Tbk",
+    "sector": "Jasa Komersial",
+    "base_price": 94.0
+  },
+  {
+    "ticker": "BMTR",
+    "name": "PT Global Mediacom Tbk",
+    "sector": "Jasa Konsumen & Ritel",
+    "base_price": 71.0
+  },
+  {
+    "ticker": "NEST",
+    "name": "PT Esta Indonesia Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 274.0
+  },
+  {
+    "ticker": "STAR",
+    "name": "PT Calculus Global Ventures Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 242.0
+  },
+  {
+    "ticker": "AGAR",
+    "name": "PT Asia Sejahtera Mina Tbk",
+    "sector": "Distribusi",
+    "base_price": 1220.0
+  },
+  {
+    "ticker": "DATA",
+    "name": "PT Remala Abadi Tbk",
+    "sector": "Telekomunikasi & Media",
+    "base_price": 790.0
+  },
+  {
+    "ticker": "TRGU",
+    "name": "PT Cerestar Indonesia Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 125.0
+  },
+  {
+    "ticker": "SIPD",
+    "name": "PT Sreeya Sewu Indonesia Tbk Class A",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 585.0
+  },
+  {
+    "ticker": "OASA",
+    "name": "PT Maharaksa Biru Energi Tbk",
+    "sector": "Jasa Komersial",
+    "base_price": 167.0
+  },
+  {
+    "ticker": "TALF",
+    "name": "PT Tunas Alfin Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 695.0
+  },
+  {
+    "ticker": "DILD",
+    "name": "PT Intiland Development Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 104.0
+  },
+  {
+    "ticker": "ARTA",
+    "name": "PT Arthavest Tbk",
+    "sector": "Jasa Konsumen & Ritel",
+    "base_price": 2260.0
+  },
+  {
+    "ticker": "GSMF",
+    "name": "PT Equity Development Investment Tbk Class A",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 73.0
+  },
+  {
+    "ticker": "NFCX",
+    "name": "PT NFC Indonesia Tbk",
+    "sector": "Teknologi",
+    "base_price": 1570.0
+  },
+  {
+    "ticker": "ATIC",
+    "name": "PT Anabatic Technologies Tbk",
+    "sector": "Teknologi",
+    "base_price": 372.0
+  },
+  {
+    "ticker": "GTSI",
+    "name": "PT GTS Internasional",
+    "sector": "Transportasi & Logistik",
+    "base_price": 67.0
+  },
+  {
+    "ticker": "EKAD",
+    "name": "PT Ekadharma International Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 298.0
+  },
+  {
+    "ticker": "MLIA",
+    "name": "PT Mulia Industrindo Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 155.0
+  },
+  {
+    "ticker": "BLOG",
+    "name": "PT Trimitra Trans Persada Tbk",
+    "sector": "Transportasi & Logistik",
+    "base_price": 304.0
+  },
+  {
+    "ticker": "COCO",
+    "name": "PT Wahana Interfood Nusantara Tbk",
+    "sector": "Konsumer",
+    "base_price": 74.0
+  },
+  {
+    "ticker": "TPMA",
+    "name": "PT Trans Power Marine Tbk",
+    "sector": "Transportasi & Logistik",
+    "base_price": 290.0
+  },
+  {
+    "ticker": "SQMI",
+    "name": "PT Wilton Makmur Indonesia Tbk",
+    "sector": "Tambang & Material",
+    "base_price": 61.0
+  },
+  {
+    "ticker": "BKDP",
+    "name": "PT Bukit Darmo Property Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 123.0
+  },
+  {
+    "ticker": "TIFA",
+    "name": "PT KDB Tifa Finance Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 284.0
+  },
+  {
+    "ticker": "BEST",
+    "name": "PT Bekasi Fajar Industrial Estate Tbk",
+    "sector": "Industri & Infrastruktur",
+    "base_price": 101.0
+  },
+  {
+    "ticker": "STRK",
+    "name": "PT Lovina Beach Brewery Tbk",
+    "sector": "Konsumer",
+    "base_price": 81.0
+  },
+  {
+    "ticker": "BUDI",
+    "name": "PT Budi Starch & Sweetener Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 218.0
+  },
+  {
+    "ticker": "WOOD",
+    "name": "PT Integra Indocabinet Tbk",
+    "sector": "Barang Konsumen",
+    "base_price": 151.0
+  },
+  {
+    "ticker": "NRCA",
+    "name": "PT Nusa Raya Cipta Tbk",
+    "sector": "Industri & Infrastruktur",
+    "base_price": 400.0
+  },
+  {
+    "ticker": "TCID",
+    "name": "PT Mandom Indonesia Tbk",
+    "sector": "Konsumer",
+    "base_price": 2380.0
+  },
+  {
+    "ticker": "GWSA",
+    "name": "PT Greenwood Sejahtera Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 122.0
+  },
+  {
+    "ticker": "ITMA",
+    "name": "PT Sumber Energi Andalan Tbk",
+    "sector": "Energi & Batubara",
+    "base_price": 975.0
+  },
+  {
+    "ticker": "PTPW",
+    "name": "PT Pratama Widya Tbk",
+    "sector": "Industri & Infrastruktur",
+    "base_price": 1085.0
+  },
+  {
+    "ticker": "INPS",
+    "name": "PT Indah Prakasa Sentosa Tbk",
+    "sector": "Utilitas & Energi",
+    "base_price": 1170.0
+  },
+  {
+    "ticker": "BSBK",
+    "name": "PT Wulandari Bangun Laksana Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 38.0
+  },
+  {
+    "ticker": "WOMF",
+    "name": "PT Wahana Ottomitra Multiartha Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 270.0
+  },
+  {
+    "ticker": "BABP",
+    "name": "PT Bank MNC Internasional Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 21.0
+  },
+  {
+    "ticker": "BBLD",
+    "name": "PT Buana Finance Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 545.0
+  },
+  {
+    "ticker": "AISA",
+    "name": "PT FKS Food Sejahtera Tbk Class A",
+    "sector": "Konsumer",
+    "base_price": 96.0
+  },
+  {
+    "ticker": "MNCN",
+    "name": "PT Media Nusantara Citra Tbk",
+    "sector": "Jasa Komersial",
+    "base_price": 78.0
+  },
+  {
+    "ticker": "DGIK",
+    "name": "PT Nusa Konstruksi Enjiniring Tbk",
+    "sector": "Industri & Infrastruktur",
+    "base_price": 163.0
+  },
+  {
+    "ticker": "LFLO",
+    "name": "PT Imago Mulia Persada Tbk",
+    "sector": "Jasa Komersial",
+    "base_price": 670.0
+  },
+  {
+    "ticker": "BUAH",
+    "name": "PT Segar Kumala Indonesia Tbk",
+    "sector": "Distribusi",
+    "base_price": 454.0
+  },
+  {
+    "ticker": "HGII",
+    "name": "PT Hero Global Investment Tbk",
+    "sector": "Utilitas & Energi",
+    "base_price": 139.0
+  },
+  {
+    "ticker": "MINE",
+    "name": "PT Sinar Terang Mandiri TBK",
+    "sector": "Tambang & Material",
+    "base_price": 214.0
+  },
+  {
+    "ticker": "PSAT",
+    "name": "PT Pancaran Samudera Transport Tbk",
+    "sector": "Transportasi & Logistik",
+    "base_price": 595.0
+  },
+  {
+    "ticker": "AXIO",
+    "name": "PT Tera Data Indonusa Tbk",
+    "sector": "Elektronik & Teknologi",
+    "base_price": 153.0
+  },
+  {
+    "ticker": "RSGK",
+    "name": "PT Kedoya Adyaraya Tbk",
+    "sector": "Layanan Kesehatan",
+    "base_price": 975.0
+  },
+  {
+    "ticker": "DMMX",
+    "name": "PT Digital Mediatama Maxima Tbk",
+    "sector": "Jasa Komersial",
+    "base_price": 121.0
+  },
+  {
+    "ticker": "RELI",
+    "name": "PT Reliance Sekuritas Indonesia Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 476.0
+  },
+  {
+    "ticker": "GULA",
+    "name": "PT Aman Agrindo Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 790.0
+  },
+  {
+    "ticker": "BACH",
+    "name": "PT Bach Multi Global Tbk",
+    "sector": "Distribusi",
+    "base_price": 204.0
+  },
+  {
+    "ticker": "MLPL",
+    "name": "PT Multipolar Tbk Class A",
+    "sector": "Ritel & Perdagangan",
+    "base_price": 53.0
+  },
+  {
+    "ticker": "GHON",
+    "name": "PT Gihon Telekomunikasi Indonesia",
+    "sector": "Telekomunikasi & Media",
+    "base_price": 1505.0
+  },
+  {
+    "ticker": "GRIA",
+    "name": "PT Ingria Pratama Capitalindo Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 145.0
+  },
+  {
+    "ticker": "PDPP",
+    "name": "PT Primadaya Plastisindo Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 286.0
+  },
+  {
+    "ticker": "MPPA",
+    "name": "PT Matahari Putra Prima Tbk",
+    "sector": "Ritel & Perdagangan",
+    "base_price": 23.0
+  },
+  {
+    "ticker": "SKBM",
+    "name": "PT Sekar Bumi Tbk",
+    "sector": "Konsumer",
+    "base_price": 460.0
+  },
+  {
+    "ticker": "PPRO",
+    "name": "PT PP Properti Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 13.0
+  },
+  {
+    "ticker": "BCAP",
+    "name": "PT MNC Kapital Indonesia Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 19.0
+  },
+  {
+    "ticker": "CAMP",
+    "name": "PT Campina Ice Cream Industry Tbk",
+    "sector": "Konsumer",
+    "base_price": 135.0
+  },
+  {
+    "ticker": "BLUE",
+    "name": "PT Berkah Prima Perkasa Tbk",
+    "sector": "Distribusi",
+    "base_price": 1810.0
+  },
+  {
+    "ticker": "SPMA",
+    "name": "PT Suparma Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 147.0
+  },
+  {
+    "ticker": "RAAM",
+    "name": "PT Tripar Multivision Plus Tbk",
+    "sector": "Jasa Konsumen & Ritel",
+    "base_price": 111.0
+  },
+  {
+    "ticker": "ELTY",
+    "name": "PT Bakrieland Development Tbk Class A",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 17.0
+  },
+  {
+    "ticker": "RANC",
+    "name": "PT Supra Boga Lestari Tbk",
+    "sector": "Ritel & Perdagangan",
+    "base_price": 510.0
+  },
+  {
+    "ticker": "SHID",
+    "name": "PT Hotel Sahid Jaya International Tbk",
+    "sector": "Jasa Konsumen & Ritel",
+    "base_price": 690.0
+  },
+  {
+    "ticker": "BOLA",
+    "name": "PT Bali Bintang Sejahtera Tbk",
+    "sector": "Jasa Konsumen & Ritel",
+    "base_price": 129.0
+  },
+  {
+    "ticker": "MITI",
+    "name": "PT Mitra Investindo Tbk Class A",
+    "sector": "Transportasi & Logistik",
+    "base_price": 198.0
+  },
+  {
+    "ticker": "BBRM",
+    "name": "PT Pelayaran Nasional Bina Buana Raya Tbk",
+    "sector": "Transportasi & Logistik",
+    "base_price": 89.0
+  },
+  {
+    "ticker": "TBMS",
+    "name": "PT Tembaga Mulia Semanan Tbk",
+    "sector": "Manufaktur",
+    "base_price": 1015.0
+  },
+  {
+    "ticker": "JIHD",
+    "name": "PT Jakarta International Hotels & Development Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 310.0
+  },
+  {
+    "ticker": "GDST",
+    "name": "PT Gunawan Dianjaya Steel Tbk",
+    "sector": "Tambang & Material",
+    "base_price": 87.0
+  },
+  {
+    "ticker": "CITY",
+    "name": "PT Natura City Developments Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 130.0
+  },
+  {
+    "ticker": "AMOR",
+    "name": "PT Ashmore Asset Management Indonesia Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 326.0
+  },
+  {
+    "ticker": "TAMU",
+    "name": "PT Pelayaran Tamarin Samudra Tbk",
+    "sector": "Transportasi & Logistik",
+    "base_price": 19.0
+  },
+  {
+    "ticker": "GMTD",
+    "name": "PT Gowa Makassar Tourism Development Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 695.0
+  },
+  {
+    "ticker": "BLTA",
+    "name": "PT Berlian Laju Tanker Tbk",
+    "sector": "Transportasi & Logistik",
+    "base_price": 28.0
+  },
+  {
+    "ticker": "MTWI",
+    "name": "PT Malacca Trust Wuwungan Insurance Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 228.0
+  },
+  {
+    "ticker": "KDSI",
+    "name": "PT Kedawung Setia Industrial Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 438.0
+  },
+  {
+    "ticker": "GZCO",
+    "name": "PT Gozco Plantations Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 115.0
+  },
+  {
+    "ticker": "KOTA",
+    "name": "PT DMS Propertindo Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 64.0
+  },
+  {
+    "ticker": "BRNA",
+    "name": "PT Berlina Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 500.0
+  },
+  {
+    "ticker": "IPTV",
+    "name": "PT MNC Vision Networks Tbk Class A",
+    "sector": "Jasa Konsumen & Ritel",
+    "base_price": 17.0
+  },
+  {
+    "ticker": "KSIX",
+    "name": "PT Kentanix Supra International Tbk",
+    "sector": "Barang Konsumen",
+    "base_price": 284.0
+  },
+  {
+    "ticker": "AMAN",
+    "name": "PT Makmur Berkah Amanda Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 172.0
+  },
+  {
+    "ticker": "TRIN",
+    "name": "PT Perintis Triniti Properti Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 145.0
+  },
+  {
+    "ticker": "SOSS",
+    "name": "PT ALSOK Indonesia Services Tbk",
+    "sector": "Jasa Komersial",
+    "base_price": 700.0
+  },
+  {
+    "ticker": "ADMG",
+    "name": "PT Polychem Indonesia Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 168.0
+  },
+  {
+    "ticker": "IPOL",
+    "name": "PT Indopoly Swakarsa Industry Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 100.0
+  },
+  {
+    "ticker": "URBN",
+    "name": "PT Urban Jakarta Propertindo Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 208.0
+  },
+  {
+    "ticker": "PPRE",
+    "name": "PT PP Presisi Tbk",
+    "sector": "Industri & Infrastruktur",
+    "base_price": 62.0
+  },
+  {
+    "ticker": "PJAA",
+    "name": "PT Pembangunan Jaya Ancol Tbk",
+    "sector": "Jasa Konsumen & Ritel",
+    "base_price": 408.0
+  },
+  {
+    "ticker": "RSCH",
+    "name": "PT Charlie Hospital Semarang Tbk",
+    "sector": "Layanan Kesehatan",
+    "base_price": 234.0
+  },
+  {
+    "ticker": "JGLE",
+    "name": "PT Graha Andrasentra Propertindo Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 28.0
+  },
+  {
+    "ticker": "MOLI",
+    "name": "PT Madusari Murni Indah Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 240.0
+  },
+  {
+    "ticker": "PGJO",
+    "name": "PT Bahtera Bumi Raya Tbk",
+    "sector": "Teknologi",
+    "base_price": 850.0
+  },
+  {
+    "ticker": "MGNA",
+    "name": "PT Magna Investama Mandiri Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 159.0
+  },
+  {
+    "ticker": "INDO",
+    "name": "PT Royalindo Investa Wijaya Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 141.0
+  },
+  {
+    "ticker": "SOTS",
+    "name": "PT Satria Mega Kencana Tbk",
+    "sector": "Jasa Konsumen & Ritel",
+    "base_price": 600.0
+  },
+  {
+    "ticker": "IKBI",
+    "name": "PT Sumi Indo Kabel Tbk",
+    "sector": "Elektronik & Teknologi",
+    "base_price": 496.0
+  },
+  {
+    "ticker": "LABS",
+    "name": "PT UBC Medical Indonesia Tbk",
+    "sector": "Distribusi",
+    "base_price": 143.0
+  },
+  {
+    "ticker": "ASPR",
+    "name": "PT Asia Pramulia Tbk",
+    "sector": "Manufaktur",
+    "base_price": 226.0
+  },
+  {
+    "ticker": "WMUU",
+    "name": "PT Widodo Makmur Unggas Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 47.0
+  },
+  {
+    "ticker": "BDKR",
+    "name": "PT Berdikari Pondasi Perkasa Tbk",
+    "sector": "Industri & Infrastruktur",
+    "base_price": 126.0
+  },
+  {
+    "ticker": "ASLC",
+    "name": "PT Autopedia Sukses Lestari Tbk",
+    "sector": "Distribusi",
+    "base_price": 45.0
+  },
+  {
+    "ticker": "WMPP",
+    "name": "PT Widodo Makmur Perkasa Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 18.0
+  },
+  {
+    "ticker": "BPFI",
+    "name": "PT Woori Finance Indonesia Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 210.0
+  },
+  {
+    "ticker": "IRRA",
+    "name": "PT Itama Ranoraya Tbk",
+    "sector": "Distribusi",
+    "base_price": 368.0
+  },
+  {
+    "ticker": "CHIP",
+    "name": "PT Pelita Teknologi Global Tbk",
+    "sector": "Teknologi",
+    "base_price": 660.0
+  },
+  {
+    "ticker": "VERN",
+    "name": "PT Verona Indah Pictures Tbk",
+    "sector": "Jasa Konsumen & Ritel",
+    "base_price": 110.0
+  },
+  {
+    "ticker": "AREA",
+    "name": "PT Dunia Virtual Online Tbk",
+    "sector": "Teknologi",
+    "base_price": 196.0
+  },
+  {
+    "ticker": "PEVE",
+    "name": "PT Penta Valent Tbk",
+    "sector": "Distribusi",
+    "base_price": 272.0
+  },
+  {
+    "ticker": "SMGA",
+    "name": "PT Sumber Mineral Global Abadi Tbk",
+    "sector": "Distribusi",
+    "base_price": 59.0
+  },
+  {
+    "ticker": "IDEA",
+    "name": "PT Idea Indonesia Akademi Tbk",
+    "sector": "Jasa Komersial",
+    "base_price": 446.0
+  },
+  {
+    "ticker": "UNIQ",
+    "name": "PT Ulima Nitra Tbk",
+    "sector": "Industri & Infrastruktur",
+    "base_price": 174.0
+  },
+  {
+    "ticker": "DEWI",
+    "name": "PT Dewi Shri Farmindo Tbk",
+    "sector": "Ritel & Perdagangan",
+    "base_price": 266.0
+  },
+  {
+    "ticker": "WTON",
+    "name": "PT Wijaya Karya Beton Tbk",
+    "sector": "Industri & Infrastruktur",
+    "base_price": 60.0
+  },
+  {
+    "ticker": "ATAP",
+    "name": "PT Trimitra Prawara Goldland Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 406.0
+  },
+  {
+    "ticker": "BELL",
+    "name": "PT Trisula Textile Industries Tbk",
+    "sector": "Konsumer",
+    "base_price": 70.0
+  },
+  {
+    "ticker": "ZONE",
+    "name": "PT Mega Perintis Tbk",
+    "sector": "Konsumer",
+    "base_price": 565.0
+  },
+  {
+    "ticker": "HDFA",
+    "name": "PT Radana Bhaskara Finance Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 75.0
+  },
+  {
+    "ticker": "JECC",
+    "name": "PT Jembo Cable Co. Tbk",
+    "sector": "Manufaktur",
+    "base_price": 650.0
+  },
+  {
+    "ticker": "GUNA",
+    "name": "PT Gunanusa Eramandiri Tbk",
+    "sector": "Konsumer",
+    "base_price": 204.0
+  },
+  {
+    "ticker": "APEX",
+    "name": "PT Apexindo Pratama Duta Tbk",
+    "sector": "Industri & Infrastruktur",
+    "base_price": 133.0
+  },
+  {
+    "ticker": "ASPI",
+    "name": "PT Andalan Sakti Primaindo Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 720.0
+  },
+  {
+    "ticker": "MPXL",
+    "name": "PT MPX Logistics International Tbk",
+    "sector": "Transportasi & Logistik",
+    "base_price": 242.0
+  },
+  {
+    "ticker": "KONI",
+    "name": "PT Perdana Bangun Pusaka Tbk",
+    "sector": "Ritel & Perdagangan",
+    "base_price": 1585.0
+  },
+  {
+    "ticker": "PBRX",
+    "name": "PT Pan Brothers Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 23.0
+  },
+  {
+    "ticker": "IBOS",
+    "name": "PT Indo Boga Sukses Tbk",
+    "sector": "Jasa Konsumen & Ritel",
+    "base_price": 59.0
+  },
+  {
+    "ticker": "AWAN",
+    "name": "PT Era Digital Media Tbk",
+    "sector": "Teknologi",
+    "base_price": 141.0
+  },
+  {
+    "ticker": "CBPE",
+    "name": "PT Citra Buana Prasida Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 360.0
+  },
+  {
+    "ticker": "GTRA",
+    "name": "PT Grahaprima Suksesmandiri Tbk",
+    "sector": "Transportasi & Logistik",
+    "base_price": 252.0
+  },
+  {
+    "ticker": "SRSN",
+    "name": "PT Indo Acidatama Tbk",
+    "sector": "Konsumer",
+    "base_price": 79.0
+  },
+  {
+    "ticker": "CLPI",
+    "name": "PT Colorpak Indonesia Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 1640.0
+  },
+  {
+    "ticker": "LIVE",
+    "name": "PT Homeco Victoria Makmur Tbk",
+    "sector": "Distribusi",
+    "base_price": 100.0
+  },
+  {
+    "ticker": "YPAS",
+    "name": "PT Yanaprima Hastapersada Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 710.0
+  },
+  {
+    "ticker": "CHEK",
+    "name": "PT Diastika Biotekindo Tbk",
+    "sector": "Kesehatan & Farmasi",
+    "base_price": 117.0
+  },
+  {
+    "ticker": "PZZA",
+    "name": "PT Sarimelati Kencana Tbk",
+    "sector": "Jasa Konsumen & Ritel",
+    "base_price": 157.0
+  },
+  {
+    "ticker": "SMKL",
+    "name": "PT Satyamitra Kemas Lestari Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 135.0
+  },
+  {
+    "ticker": "TRIS",
+    "name": "PT Trisula International Tbk",
+    "sector": "Konsumer",
+    "base_price": 150.0
+  },
+  {
+    "ticker": "SWID",
+    "name": "PT Saraswanti Indoland Development Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 85.0
+  },
+  {
+    "ticker": "BTEK",
+    "name": "PT Bumi Teknokultura Unggul Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 9.0
+  },
+  {
+    "ticker": "VIVA",
+    "name": "PT Visi Media Asia Tbk Class A",
+    "sector": "Jasa Konsumen & Ritel",
+    "base_price": 26.0
+  },
+  {
+    "ticker": "PMUI",
+    "name": "PT Prima Multi Usaha Indonesia Tbk",
+    "sector": "Distribusi",
+    "base_price": 78.0
+  },
+  {
+    "ticker": "SEMA",
+    "name": "PT Semacom Integrated Tbk",
+    "sector": "Manufaktur",
+    "base_price": 324.0
+  },
+  {
+    "ticker": "DGNS",
+    "name": "PT Diagnos Laboratorium Utama Tbk",
+    "sector": "Layanan Kesehatan",
+    "base_price": 330.0
+  },
+  {
+    "ticker": "KING",
+    "name": "PT Hoffmen Cleanindo Tbk",
+    "sector": "Jasa Komersial",
+    "base_price": 174.0
+  },
+  {
+    "ticker": "WIRG",
+    "name": "PT WIR Asia Tbk",
+    "sector": "Layanan Kesehatan",
+    "base_price": 37.0
+  },
+  {
+    "ticker": "BAJA",
+    "name": "PT Saranacentral Bajatama Tbk",
+    "sector": "Tambang & Material",
+    "base_price": 169.0
+  },
+  {
+    "ticker": "IDPR",
+    "name": "PT Indonesia Pondasi Raya Tbk",
+    "sector": "Industri & Infrastruktur",
+    "base_price": 218.0
+  },
+  {
+    "ticker": "SAFE",
+    "name": "PT Steady Safe Tbk",
+    "sector": "Transportasi & Logistik",
+    "base_price": 510.0
+  },
+  {
+    "ticker": "GLVA",
+    "name": "PT Galva Technologies Tbk",
+    "sector": "Distribusi",
+    "base_price": 296.0
+  },
+  {
+    "ticker": "MDKI",
+    "name": "PT Emdeki Utama Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 178.0
+  },
+  {
+    "ticker": "BABY",
+    "name": "PT Multitrend Indo Tbk",
+    "sector": "Ritel & Perdagangan",
+    "base_price": 155.0
+  },
+  {
+    "ticker": "POLA",
+    "name": "PT Pool Advista Finance Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 129.0
+  },
+  {
+    "ticker": "HAIS",
+    "name": "PT Hasnur Internasional Shipping Tbk",
+    "sector": "Transportasi & Logistik",
+    "base_price": 161.0
+  },
+  {
+    "ticker": "PEGE",
+    "name": "PT Panca Global Kapital Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 113.0
+  },
+  {
+    "ticker": "UNTD",
+    "name": "PT Terang Dunia Internusa Tbk",
+    "sector": "Barang Konsumen",
+    "base_price": 61.0
+  },
+  {
+    "ticker": "HYGN",
+    "name": "PT Ecocare Indo Pasifik Tbk",
+    "sector": "Jasa Komersial",
+    "base_price": 165.0
+  },
+  {
+    "ticker": "GDYR",
+    "name": "PT Goodyear Indonesia Tbk",
+    "sector": "Barang Konsumen",
+    "base_price": 960.0
+  },
+  {
+    "ticker": "PANR",
+    "name": "PT Panorama Sentrawisata Tbk",
+    "sector": "Jasa Konsumen & Ritel",
+    "base_price": 294.0
+  },
+  {
+    "ticker": "BAYU",
+    "name": "PT Bayu Buana Tbk",
+    "sector": "Jasa Konsumen & Ritel",
+    "base_price": 1165.0
+  },
+  {
+    "ticker": "LEAD",
+    "name": "PT Logindo Samudramakmur Tbk",
+    "sector": "Industri & Infrastruktur",
+    "base_price": 70.0
+  },
+  {
+    "ticker": "UDNG",
+    "name": "PT Agro Bahari Nusantara Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 220.0
+  },
+  {
+    "ticker": "GTBO",
+    "name": "PT Garda Tujuh Buana Tbk",
+    "sector": "Energi & Batubara",
+    "base_price": 148.0
+  },
+  {
+    "ticker": "FUJI",
+    "name": "PT Fuji Finance Indonesia Tbk.",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 290.0
+  },
+  {
+    "ticker": "PRIM",
+    "name": "PT Royal Prima Tbk",
+    "sector": "Layanan Kesehatan",
+    "base_price": 117.0
+  },
+  {
+    "ticker": "MDLN",
+    "name": "PT Modernland Realty Tbk Class A",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 33.0
+  },
+  {
+    "ticker": "PTSP",
+    "name": "PT Pioneerindo Gourmet International Tbk",
+    "sector": "Jasa Konsumen & Ritel",
+    "base_price": 1830.0
+  },
+  {
+    "ticker": "GPRA",
+    "name": "PT Perdana Gapuraprima Tbk",
+    "sector": "Barang Konsumen",
+    "base_price": 95.0
+  },
+  {
+    "ticker": "SCNP",
+    "name": "PT Selaras Citra Nusantara Perkasa Tbk",
+    "sector": "Barang Konsumen",
+    "base_price": 156.0
+  },
+  {
+    "ticker": "NELY",
+    "name": "PT Pelayaran Nelly Dwi Putri Tbk",
+    "sector": "Transportasi & Logistik",
+    "base_price": 171.0
+  },
+  {
+    "ticker": "CRAB",
+    "name": "PT Toba Surimi Industries Tbk",
+    "sector": "Konsumer",
+    "base_price": 199.0
+  },
+  {
+    "ticker": "KMDS",
+    "name": "PT Kurniamitra Duta Sentosa Tbk",
+    "sector": "Distribusi",
+    "base_price": 488.0
+  },
+  {
+    "ticker": "SULI",
+    "name": "PT SLJ Global Tbk",
+    "sector": "Tambang & Material",
+    "base_price": 60.0
+  },
+  {
+    "ticker": "VRNA",
+    "name": "PT Mizuho Leasing Indonesia Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 65.0
+  },
+  {
+    "ticker": "RODA",
+    "name": "PT Pikko Land Development Tbk",
+    "sector": "Barang Konsumen",
+    "base_price": 28.0
+  },
+  {
+    "ticker": "PADI",
+    "name": "PT Minna Padi Investama Sekuritas Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 29.0
+  },
+  {
+    "ticker": "ELIT",
+    "name": "PT Data Sinergitama Jaya Tbk",
+    "sector": "Teknologi",
+    "base_price": 186.0
+  },
+  {
+    "ticker": "MHKI",
+    "name": "PT Multi Hanna Kreasindo Tbk",
+    "sector": "Industri & Infrastruktur",
+    "base_price": 99.0
+  },
+  {
+    "ticker": "MUTU",
+    "name": "PT Mutuagung Lestari Tbk",
+    "sector": "Jasa Komersial",
+    "base_price": 105.0
+  },
+  {
+    "ticker": "SURI",
+    "name": "PT Maja Agung Latexindo Tbk",
+    "sector": "Konsumer",
+    "base_price": 59.0
+  },
+  {
+    "ticker": "BUAT",
+    "name": "PT Bumi Atsiri Prima Tbk",
+    "sector": "Distribusi",
+    "base_price": 164.0
+  },
+  {
+    "ticker": "KDTN",
+    "name": "PT Puri Sentul Permai Tbk",
+    "sector": "Jasa Konsumen & Ritel",
+    "base_price": 330.0
+  },
+  {
+    "ticker": "KBLM",
+    "name": "PT Kabelindo Murni Tbk Class A",
+    "sector": "Manufaktur",
+    "base_price": 326.0
+  },
+  {
+    "ticker": "SSTM",
+    "name": "PT Sunson Textile Manufacturer Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 316.0
+  },
+  {
+    "ticker": "EAST",
+    "name": "PT Eastparc Hotel Tbk",
+    "sector": "Jasa Konsumen & Ritel",
+    "base_price": 89.0
+  },
+  {
+    "ticker": "DART",
+    "name": "PT Duta Anggada Realty Tbk",
+    "sector": "Barang Konsumen",
+    "base_price": 114.0
+  },
+  {
+    "ticker": "NIKL",
+    "name": "PT Pelat Timah Nusantara Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 141.0
+  },
+  {
+    "ticker": "CCSI",
+    "name": "PT Communication Cable Systems Indonesia Tbk",
+    "sector": "Manufaktur",
+    "base_price": 264.0
+  },
+  {
+    "ticker": "TARA",
+    "name": "PT Agung Semesta Sejahtera Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 35.0
+  },
+  {
+    "ticker": "RIGS",
+    "name": "PT Rig Tenders Indonesia Tbk",
+    "sector": "Transportasi & Logistik",
+    "base_price": 570.0
+  },
+  {
+    "ticker": "DPUM",
+    "name": "PT Dua Putra Utama Makmur Tbk",
+    "sector": "Distribusi",
+    "base_price": 81.0
+  },
+  {
+    "ticker": "BSML",
+    "name": "PT Bintang Samudera Mandiri Lines Tbk",
+    "sector": "Transportasi & Logistik",
+    "base_price": 176.0
+  },
+  {
+    "ticker": "APLI",
+    "name": "PT Asiaplast Industries Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 256.0
+  },
+  {
+    "ticker": "UFOE",
+    "name": "PT Damai Sejahtera Abadi Tbk",
+    "sector": "Ritel & Perdagangan",
+    "base_price": 116.0
+  },
+  {
+    "ticker": "BBSS",
+    "name": "PT Bumi Benowo Sukses Sejahtera Tbk",
+    "sector": "Industri & Infrastruktur",
+    "base_price": 71.0
+  },
+  {
+    "ticker": "KOBX",
+    "name": "PT Kobexindo Tractors Tbk",
+    "sector": "Distribusi",
+    "base_price": 144.0
+  },
+  {
+    "ticker": "FITT",
+    "name": "PT Fortune Resources Investment Tbk",
+    "sector": "Tambang & Material",
+    "base_price": 234.0
+  },
+  {
+    "ticker": "AHAP",
+    "name": "PT Asuransi Harta Aman Pratama Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 41.0
+  },
+  {
+    "ticker": "CASH",
+    "name": "PT.Cashlez Worldwide Indonesia Tbk",
+    "sector": "Teknologi",
+    "base_price": 138.0
+  },
+  {
+    "ticker": "ZATA",
+    "name": "PT Bersama Zatta Jaya Tbk",
+    "sector": "Ritel & Perdagangan",
+    "base_price": 38.0
+  },
+  {
+    "ticker": "BOAT",
+    "name": "PT Newport Marine Services Tbk",
+    "sector": "Transportasi & Logistik",
+    "base_price": 90.0
+  },
+  {
+    "ticker": "KOCI",
+    "name": "PT Kokoh Exa Nusantara Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 71.0
+  },
+  {
+    "ticker": "AKPI",
+    "name": "PT Argha Karya Prima Industry Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 515.0
+  },
+  {
+    "ticker": "KOKA",
+    "name": "PT Koka Indonesia Tbk",
+    "sector": "Industri & Infrastruktur",
+    "base_price": 107.0
+  },
+  {
+    "ticker": "ESTA",
+    "name": "PT Esta Multi Usaha Tbk",
+    "sector": "Jasa Konsumen & Ritel",
+    "base_price": 126.0
+  },
+  {
+    "ticker": "GOLD",
+    "name": "PT Visi Telekomunikasi Infrastruktur Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 250.0
+  },
+  {
+    "ticker": "FOLK",
+    "name": "PT Multi Garam Utama Tbk",
+    "sector": "Distribusi",
+    "base_price": 79.0
+  },
+  {
+    "ticker": "ENAK",
+    "name": "PT Champ Resto Indonesia Tbk",
+    "sector": "Jasa Konsumen & Ritel",
+    "base_price": 143.0
+  },
+  {
+    "ticker": "HOPE",
+    "name": "PT Harapan Duta Pertiwi Tbk",
+    "sector": "Manufaktur",
+    "base_price": 141.0
+  },
+  {
+    "ticker": "HRME",
+    "name": "PT Menteng Heritage Realty Tbk",
+    "sector": "Jasa Konsumen & Ritel",
+    "base_price": 51.0
+  },
+  {
+    "ticker": "HOKI",
+    "name": "PT Buyung Poetra Sembada Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 31.0
+  },
+  {
+    "ticker": "NASA",
+    "name": "PT Andalan Perkasa Abadi Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 28.0
+  },
+  {
+    "ticker": "TOSK",
+    "name": "PT Topindo Solusi Komunika Tbk",
+    "sector": "Teknologi",
+    "base_price": 71.0
+  },
+  {
+    "ticker": "TYRE",
+    "name": "PT King Tire Indonesia Tbk",
+    "sector": "Barang Konsumen",
+    "base_price": 89.0
+  },
+  {
+    "ticker": "SMLE",
+    "name": "PT Sinergi Multi Lestarindo Tbk",
+    "sector": "Distribusi",
+    "base_price": 122.0
+  },
+  {
+    "ticker": "BMSR",
+    "name": "PT Bintang Mitra Semestaraya Tbk",
+    "sector": "Distribusi",
+    "base_price": 252.0
+  },
+  {
+    "ticker": "DYAN",
+    "name": "PT Dyandra Media International Tbk",
+    "sector": "Jasa Komersial",
+    "base_price": 70.0
+  },
+  {
+    "ticker": "MANG",
+    "name": "PT Manggung Polahraya Tbk",
+    "sector": "Barang Konsumen",
+    "base_price": 79.0
+  },
+  {
+    "ticker": "RMKO",
+    "name": "PT Royaltama Mulia Kontraktorindo Tbk",
+    "sector": "Energi & Batubara",
+    "base_price": 195.0
+  },
+  {
+    "ticker": "VAST",
+    "name": "PT Vastland Indonesia Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 86.0
+  },
+  {
+    "ticker": "OKAS",
+    "name": "PT Ancora Indonesia Resources Tbk",
+    "sector": "Tambang & Material",
+    "base_price": 115.0
+  },
+  {
+    "ticker": "HALO",
+    "name": "PT Haloni Jane Tbk",
+    "sector": "Manufaktur",
+    "base_price": 47.0
+  },
+  {
+    "ticker": "DKHH",
+    "name": "Pt Cipta Sarana Medika Tbk.",
+    "sector": "Layanan Kesehatan",
+    "base_price": 105.0
+  },
+  {
+    "ticker": "WINE",
+    "name": "PT Hatten Bali Tbk",
+    "sector": "Konsumer",
+    "base_price": 103.0
+  },
+  {
+    "ticker": "CRSN",
+    "name": "PT Carsurin Tbk",
+    "sector": "Jasa Komersial",
+    "base_price": 98.0
+  },
+  {
+    "ticker": "SATU",
+    "name": "PT Kota Satu Properti Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 204.0
+  },
+  {
+    "ticker": "ANDI",
+    "name": "PT Andira Agro Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 28.0
+  },
+  {
+    "ticker": "TRUS",
+    "name": "PT Trust Finance Indonesia Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 352.0
+  },
+  {
+    "ticker": "SOFA",
+    "name": "PT Solusi Environment Asia Tbk",
+    "sector": "Tambang & Material",
+    "base_price": 152.0
+  },
+  {
+    "ticker": "MICE",
+    "name": "PT Multi Indocitra Tbk",
+    "sector": "Distribusi",
+    "base_price": 472.0
+  },
+  {
+    "ticker": "UVCR",
+    "name": "PT Trimegah Karya Pratama Tbk",
+    "sector": "Teknologi",
+    "base_price": 125.0
+  },
+  {
+    "ticker": "PART",
+    "name": "PT Cipta Perdana Lancar Tbk",
+    "sector": "Manufaktur",
+    "base_price": 89.0
+  },
+  {
+    "ticker": "INOV",
+    "name": "PT Inocycle Technology Group Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 148.0
+  },
+  {
+    "ticker": "TMPO",
+    "name": "PT Tempo Inti Media Tbk",
+    "sector": "Jasa Konsumen & Ritel",
+    "base_price": 262.0
+  },
+  {
+    "ticker": "WEGE",
+    "name": "PT Wijaya Karya Bangunan Gedung Tbk",
+    "sector": "Industri & Infrastruktur",
+    "base_price": 29.0
+  },
+  {
+    "ticker": "PTPS",
+    "name": "PT Pulau Subur Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 118.0
+  },
+  {
+    "ticker": "ASRM",
+    "name": "PT Asuransi Ramayana Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 202.0
+  },
+  {
+    "ticker": "PADA",
+    "name": "PT Personel Alih Daya Tbk",
+    "sector": "Jasa Komersial",
+    "base_price": 75.0
+  },
+  {
+    "ticker": "HAJJ",
+    "name": "PT Arsy Buana Travelindo Tbk",
+    "sector": "Jasa Konsumen & Ritel",
+    "base_price": 105.0
+  },
+  {
+    "ticker": "MPIX",
+    "name": "PT Mitra Pedagang Indonesia Tbk",
+    "sector": "Jasa Komersial",
+    "base_price": 158.0
+  },
+  {
+    "ticker": "BIPP",
+    "name": "PT Bhuwanatala Indah Permai Tbk Class A",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 45.0
+  },
+  {
+    "ticker": "HOMI",
+    "name": "PT Grand House Mulia Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 146.0
+  },
+  {
+    "ticker": "BTON",
+    "name": "PT Betonjaya Manunggal Tbk",
+    "sector": "Tambang & Material",
+    "base_price": 328.0
+  },
+  {
+    "ticker": "KLAS",
+    "name": "PT Pelayaran Kurnia Lautan Semesta Tbk",
+    "sector": "Transportasi & Logistik",
+    "base_price": 65.0
+  },
+  {
+    "ticker": "SDPC",
+    "name": "PT Millennium Pharmacon International Tbk",
+    "sector": "Distribusi",
+    "base_price": 179.0
+  },
+  {
+    "ticker": "CSIS",
+    "name": "PT Cahayasakti Investindo Sukses Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 131.0
+  },
+  {
+    "ticker": "PEHA",
+    "name": "PT Phapros Tbk",
+    "sector": "Distribusi",
+    "base_price": 266.0
+  },
+  {
+    "ticker": "YOII",
+    "name": "PT Asuransi Digital Bersama Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 58.0
+  },
+  {
+    "ticker": "AMIN",
+    "name": "PT Ateliers Mecaniques D'Indonesie Tbk",
+    "sector": "Manufaktur",
+    "base_price": 212.0
+  },
+  {
+    "ticker": "JATI",
+    "name": "PT Informasi Teknologi Indonesia Tbk",
+    "sector": "Teknologi",
+    "base_price": 69.0
+  },
+  {
+    "ticker": "TRUE",
+    "name": "PT Triniti Dinamik Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 28.0
+  },
+  {
+    "ticker": "MEJA",
+    "name": "PT Harta Djaya Karya Tbk",
+    "sector": "Jasa Komersial",
+    "base_price": 89.0
+  },
+  {
+    "ticker": "SOLA",
+    "name": "PT Xolare Rcr Energy Tbk",
+    "sector": "Industri & Infrastruktur",
+    "base_price": 69.0
+  },
+  {
+    "ticker": "ESTI",
+    "name": "PT Ever Shine Textile Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 109.0
+  },
+  {
+    "ticker": "TRON",
+    "name": "PT Teknologi Karya Digital Nusa Tbk",
+    "sector": "Teknologi",
+    "base_price": 76.0
+  },
+  {
+    "ticker": "NZIA",
+    "name": "PT Nusantara Almazia Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 103.0
+  },
+  {
+    "ticker": "NAIK",
+    "name": "PT Adiwarna Anugerah Abadi Tbk",
+    "sector": "Jasa Komersial",
+    "base_price": 64.0
+  },
+  {
+    "ticker": "PNSE",
+    "name": "PT Pudjiadi & Sons Tbk",
+    "sector": "Jasa Konsumen & Ritel",
+    "base_price": 264.0
+  },
+  {
+    "ticker": "BPTR",
+    "name": "PT Batavia Prosperindo Trans Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 61.0
+  },
+  {
+    "ticker": "DOSS",
+    "name": "PT Global Sukses Digital Tbk",
+    "sector": "Ritel & Perdagangan",
+    "base_price": 128.0
+  },
+  {
+    "ticker": "WGSH",
+    "name": "PT Wira Global Solusi Tbk",
+    "sector": "Teknologi",
+    "base_price": 103.0
+  },
+  {
+    "ticker": "SAPX",
+    "name": "PT Satria Antaran Prima Tbk",
+    "sector": "Transportasi & Logistik",
+    "base_price": 260.0
+  },
+  {
+    "ticker": "IKAI",
+    "name": "PT Intikeramik Alamasri Industri Tbk",
+    "sector": "Manufaktur",
+    "base_price": 16.0
+  },
+  {
+    "ticker": "BINO",
+    "name": "PT Perma Plasindo Tbk",
+    "sector": "Manufaktur",
+    "base_price": 92.0
+  },
+  {
+    "ticker": "LPLI",
+    "name": "PT Star Pacific Tbk Class A",
+    "sector": "Teknologi",
+    "base_price": 183.0
+  },
+  {
+    "ticker": "TFAS",
+    "name": "PT Telefast Indonesia Tbk",
+    "sector": "Teknologi",
+    "base_price": 123.0
+  },
+  {
+    "ticker": "CGAS",
+    "name": "PT Citra Nusantara Gemilang Tbk",
+    "sector": "Utilitas & Energi",
+    "base_price": 116.0
+  },
+  {
+    "ticker": "IKPM",
+    "name": "PT Ikapharmindo Putramas Tbk",
+    "sector": "Kesehatan & Farmasi",
+    "base_price": 120.0
+  },
+  {
+    "ticker": "VTNY",
+    "name": "PT Venteny Fortuna International Tbk",
+    "sector": "Teknologi",
+    "base_price": 32.0
+  },
+  {
+    "ticker": "IOTF",
+    "name": "PT Sumber Sinergi Makmur Tbk",
+    "sector": "Distribusi",
+    "base_price": 38.0
+  },
+  {
+    "ticker": "RELF",
+    "name": "PT Graha Mitra Asia Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 33.0
+  },
+  {
+    "ticker": "ASJT",
+    "name": "PT Asuransi Jasa Tania Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 142.0
+  },
+  {
+    "ticker": "WAPO",
+    "name": "PT Wahana Pronatural Tbk",
+    "sector": "Konsumer",
+    "base_price": 161.0
+  },
+  {
+    "ticker": "PRDL",
+    "name": "PT Prodia Diagnostic Line Tbk",
+    "sector": "Kesehatan & Farmasi",
+    "base_price": 119.0
+  },
+  {
+    "ticker": "KREN",
+    "name": "PT Quantum Clovera Investama Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 11.0
+  },
+  {
+    "ticker": "BOBA",
+    "name": "PT Formosa Ingredient Factory Tbk",
+    "sector": "Konsumer",
+    "base_price": 170.0
+  },
+  {
+    "ticker": "APII",
+    "name": "PT Arita Prima Indonesia Tbk",
+    "sector": "Manufaktur",
+    "base_price": 177.0
+  },
+  {
+    "ticker": "KBAG",
+    "name": "PT Karya Bersama Anugerah Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 26.0
+  },
+  {
+    "ticker": "VINS",
+    "name": "PT Victoria Insurance Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 112.0
+  },
+  {
+    "ticker": "LPIN",
+    "name": "PT Multi Prima Sejahtera Tbk",
+    "sector": "Elektronik & Teknologi",
+    "base_price": 444.0
+  },
+  {
+    "ticker": "ASDM",
+    "name": "PT Asuransi Dayin Mitra Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 476.0
+  },
+  {
+    "ticker": "PDES",
+    "name": "PT Destinasi Tirta Nusantara Tbk",
+    "sector": "Jasa Konsumen & Ritel",
+    "base_price": 264.0
+  },
+  {
+    "ticker": "CAKK",
+    "name": "PT Cahayaputra Asa Keramik Tbk",
+    "sector": "Barang Konsumen",
+    "base_price": 141.0
+  },
+  {
+    "ticker": "CINT",
+    "name": "PT Chitose Internasional Tbk",
+    "sector": "Manufaktur",
+    "base_price": 179.0
+  },
+  {
+    "ticker": "ASMI",
+    "name": "PT Asuransi Maximus Graha Persada Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 20.0
+  },
+  {
+    "ticker": "NAYZ",
+    "name": "PT Hassana Boga Sejahtera Tbk",
+    "sector": "Konsumer",
+    "base_price": 63.0
+  },
+  {
+    "ticker": "EMDE",
+    "name": "PT Megapolitan Developments Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 52.0
+  },
+  {
+    "ticker": "MAXI",
+    "name": "PT Maxindo Karya Anugerah Tbk",
+    "sector": "Konsumer",
+    "base_price": 18.0
+  },
+  {
+    "ticker": "AKSI",
+    "name": "PT Mineral Sumberdaya Mandiri Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 232.0
+  },
+  {
+    "ticker": "REAL",
+    "name": "PT Repower Asia Indonesia Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 27.0
+  },
+  {
+    "ticker": "XCID",
+    "name": "DIRE CIPTADANA PROPERTI RITEL INDONESIA",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 44.0
+  },
+  {
+    "ticker": "INCI",
+    "name": "PT Intanwijaya Internasional Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 810.0
+  },
+  {
+    "ticker": "NASI",
+    "name": "PT Wahana Inti Makmur Tbk",
+    "sector": "Konsumer",
+    "base_price": 208.0
+  },
+  {
+    "ticker": "BEER",
+    "name": "PT Jobubu Jarum Minahasa Tbk",
+    "sector": "Konsumer",
+    "base_price": 42.0
+  },
+  {
+    "ticker": "ASHA",
+    "name": "PT Cilacap Samudera Fishing Industry Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 33.0
+  },
+  {
+    "ticker": "TAMA",
+    "name": "PT Lancartama Sejati Tbk",
+    "sector": "Barang Konsumen",
+    "base_price": 128.0
+  },
+  {
+    "ticker": "HELI",
+    "name": "PT Jaya Trishindo Tbk",
+    "sector": "Transportasi & Logistik",
+    "base_price": 195.0
+  },
+  {
+    "ticker": "PSDN",
+    "name": "PT Prasidha Aneka Niaga Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 110.0
+  },
+  {
+    "ticker": "OBAT",
+    "name": "PT Brigit Biofarmaka Teknologi Tbk",
+    "sector": "Manufaktur",
+    "base_price": 242.0
+  },
+  {
+    "ticker": "ACRO",
+    "name": "PT Samcro Hyosung Adilestari Tbk Class A",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 45.0
+  },
+  {
+    "ticker": "ERTX",
+    "name": "PT Eratex Djaja Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 119.0
+  },
+  {
+    "ticker": "TRJA",
+    "name": "PT Transkon Jaya Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 105.0
+  },
+  {
+    "ticker": "LAPD",
+    "name": "PT JSI Sinergi Internasional Tbk",
+    "sector": "Utilitas & Energi",
+    "base_price": 39.0
+  },
+  {
+    "ticker": "ITIC",
+    "name": "PT Indonesian Tobacco Tbk",
+    "sector": "Konsumer",
+    "base_price": 163.0
+  },
+  {
+    "ticker": "MCAS",
+    "name": "PT M Cash Integrasi Tbk",
+    "sector": "Teknologi",
+    "base_price": 172.0
+  },
+  {
+    "ticker": "ZYRX",
+    "name": "PT Zyrexindo Mandiri Buana Tbk",
+    "sector": "Elektronik & Teknologi",
+    "base_price": 113.0
+  },
+  {
+    "ticker": "MRAT",
+    "name": "PT Mustika Ratu Tbk",
+    "sector": "Distribusi",
+    "base_price": 344.0
+  },
+  {
+    "ticker": "PURA",
+    "name": "PT Putra Rajawali Kencana Tbk",
+    "sector": "Transportasi & Logistik",
+    "base_price": 21.0
+  },
+  {
+    "ticker": "KBLV",
+    "name": "PT First Media Tbk",
+    "sector": "Jasa Konsumen & Ritel",
+    "base_price": 82.0
+  },
+  {
+    "ticker": "AYLS",
+    "name": "PT Arkayana Lestari Grup Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 153.0
+  },
+  {
+    "ticker": "PUDP",
+    "name": "PT Pudjiadi Prestige Tbk Class A",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 214.0
+  },
+  {
+    "ticker": "CSMI",
+    "name": "PT Cipta Selera Murni Tbk",
+    "sector": "Jasa Konsumen & Ritel",
+    "base_price": 191.0
+  },
+  {
+    "ticker": "FWCT",
+    "name": "PT Wijaya Cahaya Timber Tbk",
+    "sector": "Tambang & Material",
+    "base_price": 72.0
+  },
+  {
+    "ticker": "ECII",
+    "name": "PT Electronic City Indonesia Tbk",
+    "sector": "Ritel & Perdagangan",
+    "base_price": 116.0
+  },
+  {
+    "ticker": "TIRA",
+    "name": "PT Tira Austenite Tbk",
+    "sector": "Distribusi",
+    "base_price": 240.0
+  },
+  {
+    "ticker": "ASBI",
+    "name": "PT Asuransi Bintang Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 398.0
+  },
+  {
+    "ticker": "EPAC",
+    "name": "PT Megalestari Epack Sentosaraya Tbk",
+    "sector": "Teknologi",
+    "base_price": 43.0
+  },
+  {
+    "ticker": "GRPM",
+    "name": "PT Graha Prima Mentari Tbk",
+    "sector": "Distribusi",
+    "base_price": 72.0
+  },
+  {
+    "ticker": "SLIS",
+    "name": "PT Gaya Abadi Sempurna Tbk",
+    "sector": "Distribusi",
+    "base_price": 52.0
+  },
+  {
+    "ticker": "PPGL",
+    "name": "PT Prima Globalindo Logistik Tbk",
+    "sector": "Transportasi & Logistik",
+    "base_price": 93.0
+  },
+  {
+    "ticker": "LPPS",
+    "name": "PT Lenox Pasifik InvestamaTbk Class A",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 53.0
+  },
+  {
+    "ticker": "LMPI",
+    "name": "PT Langgeng Makmur Industri Tbk",
+    "sector": "Barang Konsumen",
+    "base_price": 137.0
+  },
+  {
+    "ticker": "NPGF",
+    "name": "PT Nusa Palapa Gemilang Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 41.0
+  },
+  {
+    "ticker": "GPSO",
+    "name": "PT Geoprima Solusi Tbk",
+    "sector": "Teknologi",
+    "base_price": 185.0
+  },
+  {
+    "ticker": "DSFI",
+    "name": "PT Dharma Samudera Fishing Industries Tbk",
+    "sector": "Konsumer",
+    "base_price": 73.0
+  },
+  {
+    "ticker": "RUIS",
+    "name": "PT Radiant Utama Interinsco Tbk",
+    "sector": "Industri & Infrastruktur",
+    "base_price": 172.0
+  },
+  {
+    "ticker": "WEHA",
+    "name": "PT WEHA Transportasi Indonesia Tbk",
+    "sector": "Transportasi & Logistik",
+    "base_price": 92.0
+  },
+  {
+    "ticker": "NTBK",
+    "name": "PT Nusatama Berkah Tbk",
+    "sector": "Barang Konsumen",
+    "base_price": 48.0
+  },
+  {
+    "ticker": "LION",
+    "name": "PT Lion Metal Works Tbk",
+    "sector": "Manufaktur",
+    "base_price": 260.0
+  },
+  {
+    "ticker": "PTIS",
+    "name": "PT Indo Straits Tbk",
+    "sector": "Transportasi & Logistik",
+    "base_price": 230.0
+  },
+  {
+    "ticker": "INTD",
+    "name": "PT Inter-Delta Tbk",
+    "sector": "Barang Konsumen",
+    "base_price": 220.0
+  },
+  {
+    "ticker": "SAGE",
+    "name": "PT Saptausaha Gemilangindah Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 16.0
+  },
+  {
+    "ticker": "PAMG",
+    "name": "PT Bima Sakti Pertiwi Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 41.0
+  },
+  {
+    "ticker": "DADA",
+    "name": "PT Diamond Citra Propertindo Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 16.0
+  },
+  {
+    "ticker": "DIVA",
+    "name": "PT Distribusi Voucher Nusantara Tbk",
+    "sector": "Teknologi",
+    "base_price": 90.0
+  },
+  {
+    "ticker": "MBTO",
+    "name": "PT Martina Berto Tbk",
+    "sector": "Konsumer",
+    "base_price": 114.0
+  },
+  {
+    "ticker": "KOPI",
+    "name": "PT Mitra Energi Persada Tbk",
+    "sector": "Distribusi",
+    "base_price": 168.0
+  },
+  {
+    "ticker": "AMMS",
+    "name": "PT Agung Menjangan Mas Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 96.0
+  },
+  {
+    "ticker": "PTMP",
+    "name": "PT Mitra Pack Tbk",
+    "sector": "Distribusi",
+    "base_price": 37.0
+  },
+  {
+    "ticker": "LABA",
+    "name": "PT Green Power Group Tbk",
+    "sector": "Tambang & Material",
+    "base_price": 102.0
+  },
+  {
+    "ticker": "SDMU",
+    "name": "PT Sidomulyo Selaras Tbk",
+    "sector": "Transportasi & Logistik",
+    "base_price": 50.0
+  },
+  {
+    "ticker": "OBMD",
+    "name": "PT OBM Drilchem Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 138.0
+  },
+  {
+    "ticker": "LUCY",
+    "name": "PT Lima Dua Lima Tiga Tbk",
+    "sector": "Jasa Komersial",
+    "base_price": 68.0
+  },
+  {
+    "ticker": "DFAM",
+    "name": "PT Dafam Property Indonesia Tbk",
+    "sector": "Jasa Konsumen & Ritel",
+    "base_price": 57.0
+  },
+  {
+    "ticker": "PURI",
+    "name": "PT Puri Global Sukses Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 105.0
+  },
+  {
+    "ticker": "BAUT",
+    "name": "PT Mitra Angkasa Sejahtera Tbk",
+    "sector": "Distribusi",
+    "base_price": 22.0
+  },
+  {
+    "ticker": "GEMA",
+    "name": "PT Gema Grahasarana Tbk",
+    "sector": "Manufaktur",
+    "base_price": 63.0
+  },
+  {
+    "ticker": "WOWS",
+    "name": "PT Ginting Jaya Energi Tbk",
+    "sector": "Industri & Infrastruktur",
+    "base_price": 41.0
+  },
+  {
+    "ticker": "RBMS",
+    "name": "PT Ristia Bintang Mahkotasejati Tbk",
+    "sector": "Jasa Konsumen & Ritel",
+    "base_price": 39.0
+  },
+  {
+    "ticker": "LAND",
+    "name": "PT Trimitra Propertindo Tbk",
+    "sector": "Barang Konsumen",
+    "base_price": 36.0
+  },
+  {
+    "ticker": "YELO",
+    "name": "PT Yelooo Integra Datanet Tbk",
+    "sector": "Distribusi",
+    "base_price": 54.0
+  },
+  {
+    "ticker": "AIMS",
+    "name": "PT Artha Mahiya Investama Tbk",
+    "sector": "Distribusi",
+    "base_price": 462.0
+  },
+  {
+    "ticker": "PGLI",
+    "name": "PT Pembangunan Graha Lestari Indah Tbk",
+    "sector": "Jasa Konsumen & Ritel",
+    "base_price": 206.0
+  },
+  {
+    "ticker": "OILS",
+    "name": "PT Indo Oil Perkasa Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 218.0
+  },
+  {
+    "ticker": "ATLA",
+    "name": "PT Atlantis Subsea Indonesia Tbk",
+    "sector": "Industri & Infrastruktur",
+    "base_price": 17.0
+  },
+  {
+    "ticker": "JAYA",
+    "name": "PT Armada Berjaya Trans Tbk",
+    "sector": "Transportasi & Logistik",
+    "base_price": 123.0
+  },
+  {
+    "ticker": "ESIP",
+    "name": "PT Sinergi Inti Plastindo Tbk",
+    "sector": "Manufaktur",
+    "base_price": 87.0
+  },
+  {
+    "ticker": "ENZO",
+    "name": "PT Morenzo Abadi Perkasa Tbk",
+    "sector": "Konsumer",
+    "base_price": 43.0
+  },
+  {
+    "ticker": "ICON",
+    "name": "PT Island Concepts Indonesia Tbk",
+    "sector": "Jasa Konsumen & Ritel",
+    "base_price": 90.0
+  },
+  {
+    "ticker": "SBMA",
+    "name": "PT Surya Biru Murni Acetylene Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 102.0
+  },
+  {
+    "ticker": "LAJU",
+    "name": "PT Jasa Berdikari Logistics Tbk",
+    "sector": "Transportasi & Logistik",
+    "base_price": 42.0
+  },
+  {
+    "ticker": "NANO",
+    "name": "PT Nanotech Indonesia Global Tbk",
+    "sector": "Jasa Komersial",
+    "base_price": 21.0
+  },
+  {
+    "ticker": "MEDS",
+    "name": "PT Hetzer Medical Indonesia Tbk",
+    "sector": "Kesehatan & Farmasi",
+    "base_price": 61.0
+  },
+  {
+    "ticker": "ISEA",
+    "name": "PT Indo American Seafoods Tbk",
+    "sector": "Konsumer",
+    "base_price": 69.0
+  },
+  {
+    "ticker": "TAXI",
+    "name": "PT Express Transindo Utama Tbk",
+    "sector": "Transportasi & Logistik",
+    "base_price": 8.0
+  },
+  {
+    "ticker": "RGAS",
+    "name": "PT Kian Santang Muliatama Tbk",
+    "sector": "Industri & Infrastruktur",
+    "base_price": 67.0
+  },
+  {
+    "ticker": "OLIV",
+    "name": "PT Atlas Nexus Group Tbk",
+    "sector": "Barang Konsumen",
+    "base_price": 49.0
+  },
+  {
+    "ticker": "PCAR",
+    "name": "PT Prima Cakrawala Abadi Tbk",
+    "sector": "Konsumer",
+    "base_price": 73.0
+  },
+  {
+    "ticker": "MERI",
+    "name": "PT Merry Riana Edukasi Tbk",
+    "sector": "Jasa Komersial",
+    "base_price": 85.0
+  },
+  {
+    "ticker": "BAPI",
+    "name": "PT Bhakti Agung Propertindo Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 15.0
+  },
+  {
+    "ticker": "CHEM",
+    "name": "PT Chemstar Indonesia Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 47.0
+  },
+  {
+    "ticker": "SMKM",
+    "name": "PT Sumber Mas Konstruksi Tbk",
+    "sector": "Industri & Infrastruktur",
+    "base_price": 69.0
+  },
+  {
+    "ticker": "CTTH",
+    "name": "PT Citatah Tbk",
+    "sector": "Tambang & Material",
+    "base_price": 66.0
+  },
+  {
+    "ticker": "PICO",
+    "name": "PT Pelangi Indah Canindo Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 141.0
+  },
+  {
+    "ticker": "ISAP",
+    "name": "PT Isra Presisi Indonesia Tbk",
+    "sector": "Manufaktur",
+    "base_price": 19.0
+  },
+  {
+    "ticker": "FLMC",
+    "name": "PT Falmaco Nonwoven Industri Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 84.0
+  },
+  {
+    "ticker": "KUAS",
+    "name": "PT Ace Oldfields Tbk",
+    "sector": "Manufaktur",
+    "base_price": 57.0
+  },
+  {
+    "ticker": "JAST",
+    "name": "PT Jasnita Telekomindo Tbk",
+    "sector": "Telekomunikasi & Media",
+    "base_price": 70.0
+  },
+  {
+    "ticker": "WIDI",
+    "name": "PT Widiant Jaya Krenindo Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 55.0
+  },
+  {
+    "ticker": "WINR",
+    "name": "PT Winner Nusantara Jaya Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 13.0
+  },
+  {
+    "ticker": "KRYA",
+    "name": "PT Bangun Karya Perkasa Jaya Tbk",
+    "sector": "Manufaktur",
+    "base_price": 42.0
+  },
+  {
+    "ticker": "BCIP",
+    "name": "PT Bumi Citra Permai Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 53.0
+  },
+  {
+    "ticker": "LRNA",
+    "name": "PT Eka Sari Lorena Transport Tbk",
+    "sector": "Transportasi & Logistik",
+    "base_price": 195.0
+  },
+  {
+    "ticker": "OPMS",
+    "name": "PT Optima Prima Metal Sinergi Tbk",
+    "sector": "Distribusi",
+    "base_price": 85.0
+  },
+  {
+    "ticker": "INAI",
+    "name": "PT Indal Aluminium Industry Tbk",
+    "sector": "Tambang & Material",
+    "base_price": 107.0
+  },
+  {
+    "ticker": "KIOS",
+    "name": "PT Kioson Komersial Indonesia Tbk",
+    "sector": "Ritel & Perdagangan",
+    "base_price": 61.0
+  },
+  {
+    "ticker": "RUNS",
+    "name": "PT Global Sukses Solusi Tbk",
+    "sector": "Teknologi",
+    "base_price": 79.0
+  },
+  {
+    "ticker": "TNCA",
+    "name": "PT Trimuda Nuansa Citra Tbk",
+    "sector": "Transportasi & Logistik",
+    "base_price": 155.0
+  },
+  {
+    "ticker": "MIRA",
+    "name": "PT Mitra International Resources Tbk",
+    "sector": "Industri & Infrastruktur",
+    "base_price": 17.0
+  },
+  {
+    "ticker": "PLAN",
+    "name": "PT Planet Properindo Jaya Tbk",
+    "sector": "Jasa Konsumen & Ritel",
+    "base_price": 70.0
+  },
+  {
+    "ticker": "KJEN",
+    "name": "PT Krida Jaringan Nusantara Tbk",
+    "sector": "Transportasi & Logistik",
+    "base_price": 130.0
+  },
+  {
+    "ticker": "MPOW",
+    "name": "PT Megapower Makmur Tbk",
+    "sector": "Utilitas & Energi",
+    "base_price": 78.0
+  },
+  {
+    "ticker": "SNLK",
+    "name": "PT Sunter Lakeside Hotel Tbk",
+    "sector": "Jasa Konsumen & Ritel",
+    "base_price": 131.0
+  },
+  {
+    "ticker": "LUCK",
+    "name": "PT Sentral Mitra Informatika Tbk",
+    "sector": "Distribusi",
+    "base_price": 83.0
+  },
+  {
+    "ticker": "MSKY",
+    "name": "PT MNC Vision Network",
+    "sector": "Telekomunikasi & Media",
+    "base_price": 32.0
+  },
+  {
+    "ticker": "RCCC",
+    "name": "PT Utama Radar Cahaya Tbk",
+    "sector": "Elektronik & Teknologi",
+    "base_price": 65.0
+  },
+  {
+    "ticker": "KICI",
+    "name": "PT Kedaung Indah Can Tbk",
+    "sector": "Barang Konsumen",
+    "base_price": 198.0
+  },
+  {
+    "ticker": "IKAN",
+    "name": "PT Era Mandiri Cemerlang Tbk",
+    "sector": "Konsumer",
+    "base_price": 64.0
+  },
+  {
+    "ticker": "DEFI",
+    "name": "PT Danasupra Erapacific Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 73.0
+  },
+  {
+    "ticker": "HDIT",
+    "name": "PT Hensel Davest Indonesia Tbk",
+    "sector": "Jasa Komersial",
+    "base_price": 31.0
+  },
+  {
+    "ticker": "BAPA",
+    "name": "PT Bekasi Asri Pemula Tbk",
+    "sector": "Barang Konsumen",
+    "base_price": 69.0
+  },
+  {
+    "ticker": "HADE",
+    "name": "PT Himalaya Energi Perkasa Tbk",
+    "sector": "Distribusi",
+    "base_price": 17.0
+  },
+  {
+    "ticker": "RICY",
+    "name": "PT Ricky Putra Globalindo Tbk",
+    "sector": "Konsumer",
+    "base_price": 54.0
+  },
+  {
+    "ticker": "BMBL",
+    "name": "PT Lavender Bina Cendikia Tbk",
+    "sector": "Jasa Komersial",
+    "base_price": 27.0
+  },
+  {
+    "ticker": "LMAX",
+    "name": "PT Lupromax Pelumas Indonesia Tbk",
+    "sector": "Industri Dasar & Kimia",
+    "base_price": 79.0
+  },
+  {
+    "ticker": "SPRE",
+    "name": "PT Soraya Berjaya Indonesia Tbk",
+    "sector": "Barang Konsumen",
+    "base_price": 86.0
+  },
+  {
+    "ticker": "BAIK",
+    "name": "PT Bersama Mencapai Puncak Tbk",
+    "sector": "Jasa Konsumen & Ritel",
+    "base_price": 202.0
+  },
+  {
+    "ticker": "PPRI",
+    "name": "PT Paperocks Indonesia Tbk",
+    "sector": "Distribusi",
+    "base_price": 70.0
+  },
+  {
+    "ticker": "AEGS",
+    "name": "PT Anugerah Spareparts Sejahtera Tbk",
+    "sector": "Manufaktur",
+    "base_price": 41.0
+  },
+  {
+    "ticker": "KAQI",
+    "name": "PT Jantra Grupo Indonesia Tbk",
+    "sector": "Jasa Konsumen & Ritel",
+    "base_price": 57.0
+  },
+  {
+    "ticker": "JELI",
+    "name": "PT Niramas Utama Tbk",
+    "sector": "Konsumer",
+    "base_price": 210.0
+  },
+  {
+    "ticker": "LOPI",
+    "name": "PT Logisticsplus International Tbk",
+    "sector": "Transportasi & Logistik",
+    "base_price": 42.0
+  },
+  {
+    "ticker": "SICO",
+    "name": "PT Sigma Energy Compressindo Tbk",
+    "sector": "Energi & Batubara",
+    "base_price": 95.0
+  },
+  {
+    "ticker": "EMMI",
+    "name": "PT ESA Medika Mandiri Tbk",
+    "sector": "Distribusi",
+    "base_price": 370.0
+  },
+  {
+    "ticker": "WBSA",
+    "name": "PT BSA Logistics Indonesia Tbk",
+    "sector": "Transportasi & Logistik",
+    "base_price": 438.0
+  },
+  {
+    "ticker": "MSIE",
+    "name": "PT Multisarana Intan Eduka Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 92.0
+  },
+  {
+    "ticker": "PJHB",
+    "name": "PT Pelayaran Jaya Hidup Baru",
+    "sector": "Transportasi & Logistik",
+    "base_price": 104.0
+  },
+  {
+    "ticker": "TGUK",
+    "name": "PT Platinum Wahab Nusantara Tbk",
+    "sector": "Jasa Konsumen & Ritel",
+    "base_price": 92.0
+  },
+  {
+    "ticker": "PIPA",
+    "name": "PT Oxala Energy International Tbk",
+    "sector": "Tambang & Material",
+    "base_price": 84.0
+  },
+  {
+    "ticker": "NINE",
+    "name": "PT Techno9 Indonesia Tbk",
+    "sector": "Teknologi",
+    "base_price": 60.0
+  },
+  {
+    "ticker": "TOOL",
+    "name": "PT Rohartindo Nusantara Luas Tbk",
+    "sector": "Jasa Komersial",
+    "base_price": 42.0
+  },
+  {
+    "ticker": "KKES",
+    "name": "PT Kusuma Kemindo Sentosa Tbk",
+    "sector": "Distribusi",
+    "base_price": 47.0
+  },
+  {
+    "ticker": "XCIS",
+    "name": "Dana Investasi Real Estat Ciptadana Properti Perhotelan Padjajaran",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 87.0
+  },
+  {
+    "ticker": "BATR",
+    "name": "PT Benteng Api Technic Tbk",
+    "sector": "Tambang & Material",
+    "base_price": 94.0
+  },
+  {
+    "ticker": "HBAT",
+    "name": "PT Minahasa Membangun Hebat Tbk",
+    "sector": "Keuangan & Perbankan",
+    "base_price": 280.0
+  },
+  {
+    "ticker": "BRRC",
+    "name": "PT Raja Roti Cemerlang Tbk",
+    "sector": "Konsumer",
+    "base_price": 41.0
+  },
+  {
+    "ticker": "GRPH",
+    "name": "PT Griptha Putra Persada Tbk",
+    "sector": "Jasa Konsumen & Ritel",
+    "base_price": 88.0
+  },
+  {
+    "ticker": "KLIN",
+    "name": "PT Klinko Karya Imaji Tbk",
+    "sector": "Konsumer",
+    "base_price": 95.0
+  }
+]

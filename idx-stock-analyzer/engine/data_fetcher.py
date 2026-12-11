@@ -8,7 +8,9 @@ from __future__ import annotations
 
 import datetime as dt
 import hashlib
+import json
 import math
+from pathlib import Path
 import threading
 import time
 from typing import Any, Dict, List, Optional, Tuple
@@ -16,40 +18,63 @@ import requests
 
 WIB_TZ = dt.timezone(dt.timedelta(hours=7))
 
-IDX_PRESETS: List[Dict[str, Any]] = [
-    {"ticker": "BBCA", "name": "Bank Central Asia Tbk", "sector": "Perbankan", "base_price": 9850},
-    {"ticker": "BBRI", "name": "Bank Rakyat Indonesia Tbk", "sector": "Perbankan", "base_price": 4650},
-    {"ticker": "BMRI", "name": "Bank Mandiri (Persero) Tbk", "sector": "Perbankan", "base_price": 6250},
-    {"ticker": "BBNI", "name": "Bank Negara Indonesia Tbk", "sector": "Perbankan", "base_price": 5100},
-    {"ticker": "TLKM", "name": "Telkom Indonesia (Persero) Tbk", "sector": "Telekomunikasi", "base_price": 2950},
-    {"ticker": "ASII", "name": "Astra International Tbk", "sector": "Otomotif & Konglomerasi", "base_price": 5050},
+_FALLBACK_PRESETS: List[Dict[str, Any]] = [
+    {"ticker": "BBCA", "name": "Bank Central Asia Tbk", "sector": "Keuangan & Perbankan", "base_price": 9850},
+    {"ticker": "BBRI", "name": "Bank Rakyat Indonesia Tbk", "sector": "Keuangan & Perbankan", "base_price": 4650},
+    {"ticker": "BMRI", "name": "Bank Mandiri (Persero) Tbk", "sector": "Keuangan & Perbankan", "base_price": 6250},
+    {"ticker": "BBNI", "name": "Bank Negara Indonesia Tbk", "sector": "Keuangan & Perbankan", "base_price": 5100},
+    {"ticker": "TLKM", "name": "Telkom Indonesia (Persero) Tbk", "sector": "Telekomunikasi & Media", "base_price": 2950},
+    {"ticker": "ASII", "name": "Astra International Tbk", "sector": "Manufaktur", "base_price": 5050},
     {"ticker": "UNVR", "name": "Unilever Indonesia Tbk", "sector": "Konsumer", "base_price": 2250},
     {"ticker": "ICBP", "name": "Indofood CBP Sukses Makmur Tbk", "sector": "Konsumer", "base_price": 11400},
     {"ticker": "INDF", "name": "Indofood Sukses Makmur Tbk", "sector": "Konsumer", "base_price": 7300},
-    {"ticker": "KLBF", "name": "Kalbe Farma Tbk", "sector": "Kesehatan", "base_price": 1520},
+    {"ticker": "KLBF", "name": "Kalbe Farma Tbk", "sector": "Kesehatan & Farmasi", "base_price": 1520},
     {"ticker": "GOTO", "name": "GoTo Gojek Tokopedia Tbk", "sector": "Teknologi", "base_price": 74},
-    {"ticker": "ANTM", "name": "Aneka Tambang Tbk", "sector": "Tambang & Mineral", "base_price": 1560},
-    {"ticker": "MDKA", "name": "Merdeka Copper Gold Tbk", "sector": "Tambang & Mineral", "base_price": 2380},
-    {"ticker": "AMMN", "name": "Amman Mineral Internasional Tbk", "sector": "Tambang & Mineral", "base_price": 9100},
-    {"ticker": "ADRO", "name": "Alamtri Resources Indonesia Tbk", "sector": "Energi", "base_price": 2650},
-    {"ticker": "PTBA", "name": "Bukit Asam Tbk", "sector": "Energi", "base_price": 2840},
-    {"ticker": "PGAS", "name": "Perusahaan Gas Negara Tbk", "sector": "Energi", "base_price": 1540},
-    {"ticker": "BREN", "name": "Barito Renewables Energy Tbk", "sector": "Energi Terbarukan", "base_price": 7650},
-    {"ticker": "SMGR", "name": "Semen Indonesia (Persero) Tbk", "sector": "Material Dasar", "base_price": 3850},
+    {"ticker": "ANTM", "name": "Aneka Tambang Tbk", "sector": "Tambang & Material", "base_price": 1560},
+    {"ticker": "MDKA", "name": "Merdeka Copper Gold Tbk", "sector": "Tambang & Material", "base_price": 2380},
+    {"ticker": "AMMN", "name": "Amman Mineral Internasional Tbk", "sector": "Tambang & Material", "base_price": 9100},
+    {"ticker": "ADRO", "name": "Alamtri Resources Indonesia Tbk", "sector": "Energi & Batubara", "base_price": 2650},
+    {"ticker": "PTBA", "name": "Bukit Asam Tbk", "sector": "Energi & Batubara", "base_price": 2840},
+    {"ticker": "PGAS", "name": "Perusahaan Gas Negara Tbk", "sector": "Utilitas & Energi", "base_price": 1540},
+    {"ticker": "BREN", "name": "Barito Renewables Energy Tbk", "sector": "Utilitas & Energi", "base_price": 7650},
+    {"ticker": "SMGR", "name": "Semen Indonesia (Persero) Tbk", "sector": "Tambang & Material", "base_price": 3850},
     {"ticker": "CPIN", "name": "Charoen Pokphand Indonesia Tbk", "sector": "Konsumer", "base_price": 4980},
-    {"ticker": "BRIS", "name": "Bank Syariah Indonesia Tbk", "sector": "Perbankan", "base_price": 2850},
-    {"ticker": "ISAT", "name": "Indosat Ooredoo Hutchison Tbk", "sector": "Telekomunikasi", "base_price": 2450},
-    {"ticker": "EXCL", "name": "XL Axiata Tbk", "sector": "Telekomunikasi", "base_price": 2280},
-    {"ticker": "INCO", "name": "Vale Indonesia Tbk", "sector": "Tambang & Mineral", "base_price": 3650},
-    {"ticker": "MEDC", "name": "Medco Energi Internasional Tbk", "sector": "Energi", "base_price": 1280},
-    {"ticker": "AKRA", "name": "AKR Corporindo Tbk", "sector": "Energi", "base_price": 1360},
-    {"ticker": "MAPI", "name": "Mitra Adiperkasa Tbk", "sector": "Konsumer", "base_price": 1480},
-    {"ticker": "ACES", "name": "Aspirasi Hidup Indonesia Tbk", "sector": "Konsumer", "base_price": 820},
-    {"ticker": "JSMR", "name": "Jasa Marga (Persero) Tbk", "sector": "Infrastruktur", "base_price": 4520},
-    {"ticker": "HRUM", "name": "Harum Energy Tbk", "sector": "Tambang & Mineral", "base_price": 1150},
 ]
 
-PRESET_MAP: Dict[str, Dict[str, Any]] = {item["ticker"]: item for item in IDX_PRESETS}
+
+def _load_all_idx_stocks() -> List[Dict[str, Any]]:
+    json_path = Path(__file__).resolve().parent / "idx_all_stocks.json"
+    if json_path.exists():
+        try:
+            data = json.loads(json_path.read_text(encoding="utf-8"))
+            if isinstance(data, list) and len(data) >= 20:
+                return data
+        except Exception:
+            pass
+    return list(_FALLBACK_PRESETS)
+
+
+IDX_ALL_STOCKS: List[Dict[str, Any]] = _load_all_idx_stocks()
+IDX_PRESETS: List[Dict[str, Any]] = IDX_ALL_STOCKS[:45]
+PRESET_MAP: Dict[str, Dict[str, Any]] = {item["ticker"]: item for item in IDX_ALL_STOCKS}
+
+
+def get_universe_stocks(universe: str = "top45", sector: str = "ALL") -> List[Dict[str, Any]]:
+    """Mengembalikan daftar emiten berdasarkan cakupan (top45/top100/top200/all) dan sektor."""
+    u = str(universe or "top45").strip().lower()
+    if u == "all":
+        pool = IDX_ALL_STOCKS
+    elif u == "top200":
+        pool = IDX_ALL_STOCKS[:200]
+    elif u == "top100":
+        pool = IDX_ALL_STOCKS[:100]
+    else:
+        pool = IDX_ALL_STOCKS[:45]
+
+    if sector and sector.upper() != "ALL":
+        sec_low = sector.strip().lower()
+        pool = [p for p in pool if p["sector"].lower() == sec_low]
+    return pool
 
 # Konfigurasi tiap range: (yahoo_range, interval, is_intraday, cache_ttl_sec, sim_bars)
 RANGE_CONFIG: Dict[str, Dict[str, Any]] = {
@@ -64,6 +89,17 @@ RANGE_CONFIG: Dict[str, Dict[str, Any]] = {
 
 _CACHE_LOCK = threading.Lock()
 _CACHE: Dict[Tuple[str, str], Tuple[float, Dict[str, Any]]] = {}
+MAX_CACHE_ENTRIES = 350
+
+
+def _cache_put(key: Tuple[str, str], now: float, val: Dict[str, Any]) -> None:
+    with _CACHE_LOCK:
+        if len(_CACHE) >= MAX_CACHE_ENTRIES and key not in _CACHE:
+            # Hapus 50 entri tertua agar RAM tetap hemat di cloud free tier
+            oldest = sorted(_CACHE.items(), key=lambda kv: kv[1][0])[:50]
+            for k, _ in oldest:
+                _CACHE.pop(k, None)
+        _CACHE[key] = (now, val)
 
 _HEADERS = {
     "User-Agent": (
@@ -352,12 +388,10 @@ def fetch_idx_candles(raw_ticker: str, range_key: str = "1y", force_refresh: boo
             "candles": candles,
         }
 
-        with _CACHE_LOCK:
-            _CACHE[cache_key] = (now, result)
+        _cache_put(cache_key, now, result)
         return result
 
     except Exception:
         sim = _generate_simulated_candles(clean_ticker, range_key)
-        with _CACHE_LOCK:
-            _CACHE[cache_key] = (now, sim)
+        _cache_put(cache_key, now, sim)
         return sim

@@ -26,10 +26,12 @@
         <input
           id="ticker-input"
           type="text"
-          placeholder="Cari kode saham IDX (mis. BBCA, BBRI, TLKM)..."
+          list="idx-all-datalist"
+          placeholder="Cari dari 841 saham BEI (mis. BBCA, BUMI, PANI, CUAN)..."
           autocomplete="off"
           value="BBCA"
         />
+        <datalist id="idx-all-datalist"></datalist>
         <button type="submit" class="btn-primary">Analisis</button>
       </form>
 
@@ -320,10 +322,16 @@
     <section id="tab-screener" class="tab-panel">
       <div class="card screener-toolbar">
         <div>
-          <h2 class="card-title">Custom Technical Screener IDX (30 Emiten)</h2>
-          <p class="card-sub">Pilih indikator &amp; periode bebas ala TradingView (EMA/SMA 10, 20, 30, 100; Stochastic 5,3 / 14,3 / 21,5; RSI; MACD; BB; RVOL).</p>
+          <h2 class="card-title" id="screener-heading">Custom Technical Screener BEI (841 Saham Indonesia)</h2>
+          <p class="card-sub">Pilih cakupan emiten (Top 45 s/d Semua 841 Saham BEI) dan kombinasikan filter teknikal periode bebas ala TradingView.</p>
         </div>
         <div class="screener-controls">
+          <select id="screener-universe" title="Cakupan Saham BEI">
+            <option value="top45" selected>Top 45 (Bluechip)</option>
+            <option value="top100">Top 100 Likuid</option>
+            <option value="top200">Top 200 Likuid</option>
+            <option value="all">Semua Saham BEI (841)</option>
+          </select>
           <select id="screener-tf" title="Timeframe Screener">
             <option value="1y" selected>TF: Harian (1D)</option>
             <option value="1mo">TF: 1 Jam (1H)</option>
@@ -340,6 +348,17 @@
           </select>
           <button id="btn-reset-filters" class="btn-secondary">Reset</button>
           <button id="btn-refresh-screener" class="btn-primary">Jalankan Scan</button>
+        </div>
+      </div>
+
+      <!-- Progress Bar Scan Bertahap -->
+      <div id="scan-progress-wrap" class="card scan-progress hidden">
+        <div class="scan-progress-top">
+          <span id="scan-progress-text" class="mono">Memindai 0 / 841 saham BEI...</span>
+          <button id="btn-stop-scan" class="btn-stop">Stop Scan</button>
+        </div>
+        <div class="scan-bar-track">
+          <div id="scan-bar-fill" class="scan-bar-fill" style="width: 0%"></div>
         </div>
       </div>
 

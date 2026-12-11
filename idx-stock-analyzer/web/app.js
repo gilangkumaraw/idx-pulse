@@ -10,6 +10,8 @@ const state = {
   data: null,
   screenerItems: [],
   screenerLoaded: false,
+  allStocksLoaded: false,
+  scanToken: 0,
   customRules: [],
   sortKey: "score",
   sortDir: "desc",
@@ -840,48 +842,114 @@ function renderSavedPresets() {
   });
 }
 
-async function ensureSectorsLoaded() {
-  const sectorSel = document.getElementById("screener-sector");
-  if (sectorSel.options.length > 1) return;
+async function ensureStocksLoaded() {
+  if (state.allStocksLoaded) return;
   try {
     const res = await fetch("/api/stocks");
     const json = await res.json();
-    (json.sectors || []).forEach((sec) => {
-      const opt = document.createElement("option");
-      opt.value = sec;
-      opt.textContent = sec;
-      sectorSel.appendChild(opt);
-    });
+    state.allStocksLoaded = true;
+
+    const total = json.total || (json.stocks || []).length;
+    const univAll = document.querySelector('#screener-universe option[value="all"]');
+    if (univAll && total) univAll.textContent = `Semua Saham BEI (${total})`;
+    const heading = document.getElementById("screener-heading");
+    if (heading && total) heading.textContent = `Custom Technical Screener BEI (${total} Saham Indonesia)`;
+
+    // Populate top search autocomplete datalist
+    const dl = document.getElementById("idx-all-datalist");
+    if (dl && !dl.children.length) {
+      dl.innerHTML = (json.stocks || [])
+        .map((s) => `<option value="${s.ticker}">${s.name} (${s.sector})</option>`)
+        .join("");
+    }
+
+    // Populate sectors
+    const sectorSel = document.getElementById("screener-sector");
+    if (sectorSel.options.length <= 1) {
+      (json.sectors || []).forEach((sec) => {
+        const opt = document.createElement("option");
+        opt.value = sec;
+        opt.textContent = sec;
+        sectorSel.appendChild(opt);
+      });
+    }
   } catch {}
 }
 
 async function loadScreener() {
-  await ensureSectorsLoaded();
+  await ensureStocksLoaded();
+  const myToken = ++state.scanToken;
   const tbody = document.getElementById("screener-tbody");
+  const progWrap = document.getElementById("scan-progress-wrap");
+  const progText = document.getElementById("scan-progress-text");
+  const progFill = document.getElementById("scan-bar-fill");
+
+  const universe = document.getElementById("screener-universe").value;
   const tf = document.getElementById("screener-tf").value;
   const sector = document.getElementById("screener-sector").value;
   const signal = document.getElementById("screener-signal").value;
 
-  tbody.innerHTML = `<tr><td colspan="11" class="loading-cell">Memindai 30 emiten IDX dengan ${state.customRules.length} filter custom...</td></tr>`;
+  state.screenerItems = [];
+  state.screenerLoaded = true;
+  tbody.innerHTML = `<tr><td colspan="11" class="loading-cell">Memulai pemindaian saham BEI...</td></tr>`;
+  progWrap.classList.remove("hidden");
+  progFill.style.width = "4%";
+  progText.textContent = `Menyiapkan scan (${universe.toUpperCase()})...`;
+
+  let offset = 0;
+  let scannedTotal = 0;
+  let totalUniverse = 0;
+  const batchLimit = 45;
+
   try {
-    const res = await fetch("/api/screener/custom", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        range: tf,
-        sector,
-        signal,
-        rules: state.customRules,
-      }),
-    });
-    const json = await res.json();
-    if (!res.ok || json.error) throw new Error(json.error || "Gagal menjalankan screener.");
-    state.screenerItems = json.items || [];
-    state.screenerLoaded = true;
-    updateSourceBadge(json.source_summary);
-    renderScreenerTable();
+    while (myToken === state.scanToken) {
+      const res = await fetch("/api/screener/custom", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          range: tf,
+          universe,
+          sector,
+          signal,
+          offset,
+          limit: batchLimit,
+          rules: state.customRules,
+        }),
+      });
+      const json = await res.json();
+      if (myToken !== state.scanToken) return;
+      if (!res.ok || json.error) throw new Error(json.error || "Gagal menjalankan screener.");
+
+      totalUniverse = json.total_universe || 0;
+      scannedTotal += json.batch_scanned || 0;
+      if (json.items && json.items.length) {
+        state.screenerItems.push(...json.items);
+      }
+      updateSourceBadge(json.source_summary);
+
+      const pct = totalUniverse > 0 ? Math.min(100, Math.round((scannedTotal / totalUniverse) * 100)) : 100;
+      progFill.style.width = `${pct}%`;
+      progText.textContent = `Memindai ${scannedTotal} / ${totalUniverse} saham BEI (${pct}%) • ${state.screenerItems.length} lolos filter`;
+
+      renderScreenerTable();
+
+      if (!json.has_more || json.next_offset === null) {
+        break;
+      }
+      offset = json.next_offset;
+    }
+
+    if (myToken === state.scanToken) {
+      progText.textContent = `Selesai memindai ${scannedTotal} saham BEI • ${state.screenerItems.length} emiten lolos filter.`;
+      setTimeout(() => {
+        if (myToken === state.scanToken) progWrap.classList.add("hidden");
+      }, 1800);
+    }
   } catch (err) {
-    tbody.innerHTML = `<tr><td colspan="11" class="loading-cell text-rose">Gagal memuat screener: ${err.message}</td></tr>`;
+    if (myToken === state.scanToken) {
+      progWrap.classList.add("hidden");
+      tbody.innerHTML = `<tr><td colspan="11" class="loading-cell text-rose">Gagal memuat screener: ${err.message}</td></tr>`;
+    }
   }
 }
 
@@ -1018,10 +1086,15 @@ document.querySelectorAll(".mode-btn").forEach((btn) => {
 
 document.getElementById("calc-capital").addEventListener("input", recalcLot);
 document.getElementById("calc-risk-pct").addEventListener("input", recalcLot);
+document.getElementById("screener-universe").addEventListener("change", loadScreener);
 document.getElementById("screener-tf").addEventListener("change", loadScreener);
 document.getElementById("screener-sector").addEventListener("change", loadScreener);
 document.getElementById("screener-signal").addEventListener("change", loadScreener);
 document.getElementById("btn-refresh-screener").addEventListener("click", loadScreener);
+document.getElementById("btn-stop-scan").addEventListener("click", () => {
+  state.scanToken += 1;
+  document.getElementById("scan-progress-text").textContent = `Scan dihentikan • Menampilkan ${state.screenerItems.length} saham yang sudah ditemukan.`;
+});
 
 document.getElementById("btn-reset-filters").addEventListener("click", () => {
   document.getElementById("screener-sector").value = "ALL";
@@ -1104,5 +1177,6 @@ document.getElementById("btn-autorefresh").addEventListener("click", () => {
 });
 
 // Init
+ensureStocksLoaded();
 loadAnalysis("BBCA", "1y");
 startAutoRefreshLoop();
