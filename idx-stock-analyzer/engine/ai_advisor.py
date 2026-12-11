@@ -44,29 +44,25 @@ _DISCLAIMER = (
 )
 
 
-def extract_tickers(message: str, current_ticker: str = "BBCA") -> List[str]:
-    """Mendeteksi kode saham BEI yang disebut user dalam pesan."""
+def extract_tickers(message: str, current_ticker: str = "IHSG") -> List[str]:
+    """Mendeteksi kode saham BEI yang disebut user dalam pesan (hindari kata umum seperti 'Halo')."""
     found: List[str] = []
-    # Cari token 4 huruf (atau dengan prefix $/IDX:)
-    raw_tokens = re.findall(r"(?:\$|IDX:)?([A-Za-z]{4})\b", message)
-    for tok in raw_tokens:
+    # Tangkap pasangan opsional kata 'saham ' / '$' / 'IDX:' sebelum kode 4 huruf
+    for m in re.finditer(r"(?:(saham\s+|\$|IDX:))?([A-Za-z]{4})\b", message, flags=re.IGNORECASE):
+        prefix = m.group(1)
+        tok = m.group(2)
         up = tok.upper()
         if up not in PRESET_MAP:
             continue
-        is_explicit_upper = tok.isupper()
-        if up in _ALWAYS_ALLOW_LOWER:
-            if up not in found:
-                found.append(up)
-        elif is_explicit_upper and up not in _STOPWORD_TICKERS:
-            if up not in found:
-                found.append(up)
-        elif not is_explicit_upper and up not in _STOPWORD_TICKERS:
-            # Cek apakah ada kata kunci saham di dekatnya
+        is_all_caps = tok.isupper() and len(tok) == 4
+        if prefix or up in _ALWAYS_ALLOW_LOWER or (is_all_caps and up not in _STOPWORD_TICKERS):
             if up not in found:
                 found.append(up)
 
     if not found and current_ticker:
         clean = current_ticker.strip().upper().replace(".JK", "")
+        if clean in ("^JKSE", "JKSE"):
+            clean = "IHSG"
         if clean in PRESET_MAP:
             found.append(clean)
     return found[:3]
@@ -158,18 +154,20 @@ def _call_gemini(
     message: str,
     context_text: str,
     history: List[Dict[str, str]],
-) -> Optional[str]:
-    model = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash").strip() or "gemini-2.5-flash"
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent?key={api_key}"
+) -> tuple[Optional[str], Optional[str]]:
+    env_model = os.environ.get("GEMINI_MODEL", "").strip()
+    models = [m for m in [env_model, "gemini-2.5-flash", "gemini-2.0-flash", "gemini-flash-latest"] if m]
+    # Deduplicate preserving order
+    seen_m = set()
+    model_list = [m for m in models if not (m in seen_m or seen_m.add(m))]
 
     system_prompt = (
-        "Kamu adalah IDX Pulse AI, asisten analis teknikal saham Indonesia (BEI/IDX) yang ramah, ringkas, "
-        "objektif, dan selalu menjawab dalam Bahasa Indonesia yang mudah dipahami trader pemula maupun mahir.\n"
+        "Kamu adalah IDX Pulse AI, asisten analis teknikal saham Indonesia (BEI/IDX) yang ramah, cerdas, santai, "
+        "objektif, dan selalu menjawab dalam Bahasa Indonesia yang mudah dipahami.\n"
         "Aturan:\n"
-        "1. Gunakan HANYA angka dan data teknikal LIVE yang diberikan di konteks berikut; jangan mengarang harga atau indikator.\n"
-        "2. Berikan jawaban terstruktur (poin-poin singkat dengan angka bold) mencakup kondisi tren, sinyal utama (SuperTrend/RSI/MACD), "
-        "level Support/Resistance, serta area Entry, Stop Loss, dan Target Profit bila relevan.\n"
-        "3. Jangan pernah menjanjikan keuntungan pasti. Akhiri secara singkat bahwa ini untuk edukasi/riset, bukan ajakan transaksi.\n\n"
+        "1. Jawab pertanyaan user secara langsung dan natural sesuai topik yang ditanyakan (boleh edukasi indikator, strategi, curhat nyangkut, atau analisis saham).\n"
+        "2. Jika membahas harga/indikator saham, gunakan data teknikal LIVE berikut; jangan mengarang angka.\n"
+        "3. Format jawaban rapi dengan poin singkat & angka penting yang di-bold. Akhiri dengan 1 kalimat singkat bahwa ini edukasi/riset, bukan ajakan transaksi.\n\n"
         f"=== DATA PASAR LIVE IDX ===\n{context_text}\n=== AKHIR DATA ==="
     )
 
@@ -182,26 +180,41 @@ def _call_gemini(
     contents.append({"role": "user", "parts": [{"text": message[:1500]}]})
 
     payload = {
-        "system_instruction": {"parts": [{"text": system_prompt}]},
+        "systemInstruction": {"parts": [{"text": system_prompt}]},
         "contents": contents,
         "generationConfig": {
-            "temperature": 0.45,
-            "maxOutputTokens": 700,
+            "temperature": 0.55,
+            "maxOutputTokens": 800,
         },
     }
 
-    try:
-        resp = requests.post(url, json=payload, timeout=18)
-        resp.raise_for_status()
-        data = resp.json()
-        cands = data.get("candidates") or []
-        if not cands:
-            return None
-        parts = cands[0].get("content", {}).get("parts") or []
-        text = "".join(p.get("text", "") for p in parts).strip()
-        return text or None
-    except Exception:
-        return None
+    last_err: Optional[str] = None
+    for model in model_list:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+        try:
+            resp = requests.post(
+                url,
+                params={"key": api_key},
+                json=payload,
+                headers={"Content-Type": "application/json"},
+                timeout=20,
+            )
+            if resp.status_code != 200:
+                last_err = f"{model}: HTTP {resp.status_code} - {resp.text[:160]}"
+                continue
+            data = resp.json()
+            cands = data.get("candidates") or []
+            if not cands:
+                last_err = f"{model}: empty candidates"
+                continue
+            parts = cands[0].get("content", {}).get("parts") or []
+            text = "".join(p.get("text", "") for p in parts).strip()
+            if text:
+                return text, None
+            last_err = f"{model}: empty text"
+        except Exception as exc:
+            last_err = f"{model}: {exc}"
+    return None, last_err
 
 
 def _build_local_reply(
@@ -305,8 +318,9 @@ def answer_stock_question(
     context_text = "\n\n".join(context_blocks) if context_blocks else "Tidak ada data saham spesifik yang ditemukan."
 
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
+    gemini_err: Optional[str] = None
     if api_key:
-        gemini_reply = _call_gemini(api_key, msg, context_text, history or [])
+        gemini_reply, gemini_err = _call_gemini(api_key, msg, context_text, history or [])
         if gemini_reply:
             return {
                 "reply": gemini_reply,
@@ -318,5 +332,6 @@ def answer_stock_question(
     return {
         "reply": local_reply,
         "mode": "local_analyst",
+        "gemini_error": gemini_err,
         "tickers": [s["ticker"] for s in (snapshots or top_bullish)],
     }
