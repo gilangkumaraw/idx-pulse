@@ -460,12 +460,41 @@ function renderCharts(data) {
       .map((v, i) => (v !== null && v !== undefined ? { time: times[i], value: v } : null))
       .filter(Boolean);
 
-  // Supertrend (garis hijau bullish + merah bearish + marker panah BUY/SELL)
+  // Whitespace-preserving line (persis Pine Script style_linebr agar garis tidak menyambung diagonal saat ganti tren)
+  const toBrokenLine = (arr) =>
+    times.map((t, i) => {
+      const v = arr ? arr[i] : null;
+      return v !== null && v !== undefined ? { time: t, value: v } : { time: t };
+    });
+
+  // Supertrend ala TradingView (garis putus linebr + cloud fill transparan hijau/merah + panah BUY/SELL)
   if (document.getElementById("toggle-supertrend")?.checked) {
-    const stUp = mainChart.addLineSeries({ color: "#10b981", lineWidth: 2.2, priceLineVisible: false, title: "ST+" });
-    const stDn = mainChart.addLineSeries({ color: "#f43f5e", lineWidth: 2.2, priceLineVisible: false, title: "ST-" });
-    stUp.setData(toLine(data.series.supertrend_up));
-    stDn.setData(toLine(data.series.supertrend_down));
+    const stUp = mainChart.addLineSeries({
+      color: "#089981",
+      lineWidth: 2,
+      priceLineVisible: false,
+      lastValueVisible: true,
+      crosshairMarkerVisible: true,
+      title: "ST+",
+    });
+    const stDn = mainChart.addLineSeries({
+      color: "#f23645",
+      lineWidth: 2,
+      priceLineVisible: false,
+      lastValueVisible: true,
+      crosshairMarkerVisible: true,
+      title: "ST-",
+    });
+    stUp.setData(toBrokenLine(data.series.supertrend_up));
+    stDn.setData(toBrokenLine(data.series.supertrend_down));
+
+    // Arsir cloud transparan antara bodyMiddle ((open+close)/2) dan garis Supertrend persis TradingView
+    try {
+      const cloudPrimitive = createSupertrendCloudPrimitive(mainChart, candleSeries, data);
+      if (typeof candleSeries.attachPrimitive === "function") {
+        candleSeries.attachPrimitive(cloudPrimitive);
+      }
+    } catch {}
 
     const sigs = data.series.supertrend_signals || [];
     if (sigs.length) {
@@ -473,7 +502,7 @@ function renderCharts(data) {
         sigs.map((m) => ({
           time: m.time,
           position: m.type === "BUY" ? "belowBar" : "aboveBar",
-          color: m.type === "BUY" ? "#10b981" : "#f43f5e",
+          color: m.type === "BUY" ? "#089981" : "#f23645",
           shape: m.type === "BUY" ? "arrowUp" : "arrowDown",
           text: m.type,
         }))
@@ -614,6 +643,83 @@ function renderCharts(data) {
     adxLine.createPriceLine({ price: 25, color: "rgba(245, 158, 11, 0.55)", lineWidth: 1, lineStyle: 2, title: "25" });
     adxChart.timeScale().fitContent();
   }
+}
+
+function createSupertrendCloudPrimitive(chart, series, data) {
+  const candles = data.candles || [];
+  const upArr = data.series?.supertrend_up || [];
+  const dnArr = data.series?.supertrend_down || [];
+
+  const drawCloud = (ctx, hRatio, vRatio) => {
+    const ts = chart.timeScale();
+    const drawRibbon = (stArr, fillColor) => {
+      let seg = [];
+      const flush = () => {
+        if (seg.length < 2) {
+          seg = [];
+          return;
+        }
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(seg[0].x * hRatio, seg[0].yMid * vRatio);
+        for (let k = 1; k < seg.length; k++) {
+          ctx.lineTo(seg[k].x * hRatio, seg[k].yMid * vRatio);
+        }
+        for (let k = seg.length - 1; k >= 0; k--) {
+          ctx.lineTo(seg[k].x * hRatio, seg[k].ySt * vRatio);
+        }
+        ctx.closePath();
+        ctx.fillStyle = fillColor;
+        ctx.fill();
+        ctx.restore();
+        seg = [];
+      };
+
+      for (let i = 0; i < candles.length; i++) {
+        const stVal = stArr[i];
+        if (stVal === null || stVal === undefined) {
+          flush();
+          continue;
+        }
+        const x = ts.timeToCoordinate(candles[i].time);
+        const bodyMid = (candles[i].open + candles[i].close) / 2;
+        const yMid = series.priceToCoordinate(bodyMid);
+        const ySt = series.priceToCoordinate(stVal);
+        if (x === null || yMid === null || ySt === null) {
+          flush();
+          continue;
+        }
+        seg.push({ x, yMid, ySt });
+      }
+      flush();
+    };
+
+    drawRibbon(upArr, "rgba(8, 153, 129, 0.15)");
+    drawRibbon(dnArr, "rgba(242, 54, 69, 0.15)");
+  };
+
+  const renderer = {
+    draw(target) {
+      target.useBitmapCoordinateSpace((scope) => {
+        drawCloud(scope.context, scope.horizontalPixelRatio, scope.verticalPixelRatio);
+      });
+    },
+  };
+
+  const paneView = {
+    zOrder() {
+      return "bottom";
+    },
+    renderer() {
+      return renderer;
+    },
+  };
+
+  return {
+    paneViews() {
+      return [paneView];
+    },
+  };
 }
 
 function renderCanvasFallback(container, data) {

@@ -153,9 +153,10 @@ def stochastic(
 def atr(
     highs: np.ndarray, lows: np.ndarray, closes: np.ndarray, period: int = 14
 ) -> np.ndarray:
+    """Wilder's RMA ATR persis seperti Pine Script ta.atr(period)."""
     n = len(closes)
     result = np.full(n, np.nan, dtype=float)
-    if n <= period:
+    if n < period or period <= 0:
         return result
     tr = np.zeros(n, dtype=float)
     tr[0] = highs[0] - lows[0]
@@ -165,9 +166,11 @@ def atr(
             abs(highs[i] - closes[i - 1]),
             abs(lows[i] - closes[i - 1]),
         )
-    result[period] = float(np.mean(tr[1 : period + 1]))
-    for i in range(period + 1, n):
-        result[i] = (result[i - 1] * (period - 1) + tr[i]) / period
+    # Seed RMA dengan SMA dari period bar pertama (index 0 .. period-1)
+    result[period - 1] = float(np.mean(tr[:period]))
+    alpha = 1.0 / period
+    for i in range(period, n):
+        result[i] = alpha * tr[i] + (1.0 - alpha) * result[i - 1]
     return result
 
 
@@ -179,68 +182,67 @@ def supertrend(
     multiplier: float = 3.0,
 ) -> Dict[str, Any]:
     """
-    Supertrend berbasis ATR.
-    Mengembalikan:
-      - up: nilai garis Supertrend saat tren bullish (NaN saat bearish)
-      - down: nilai garis Supertrend saat tren bearish (NaN saat bullish)
-      - direction: +1 (bullish) / -1 (bearish)
-      - signals: daftar index flip BUY / SELL
+    Implementasi persis TradingView Pine Script ta.supertrend(factor, atrPeriod).
+    - src = (high + low) / 2
+    - atr = ta.atr(period) (Wilder's RMA)
+    - upperBand / lowerBand dengan persistence rule Pine Script
+    - Mengembalikan up (bullish), down (bearish), direction (+1/-1), dan sinyal flip BUY/SELL.
     """
     n = len(closes)
     atr_arr = atr(highs, lows, closes, period)
     hl2 = (highs + lows) / 2.0
-    basic_upper = hl2 + multiplier * atr_arr
-    basic_lower = hl2 - multiplier * atr_arr
 
-    final_upper = np.full(n, np.nan, dtype=float)
-    final_lower = np.full(n, np.nan, dtype=float)
-    direction = np.zeros(n, dtype=int)
+    upper_band = np.full(n, np.nan, dtype=float)
+    lower_band = np.full(n, np.nan, dtype=float)
+    direction = np.zeros(n, dtype=int)  # +1 = bullish (hijau), -1 = bearish (merah)
+    st_val = np.full(n, np.nan, dtype=float)
     st_up = np.full(n, np.nan, dtype=float)
     st_down = np.full(n, np.nan, dtype=float)
     signals: List[Dict[str, Any]] = []
 
-    start = period
+    start = period - 1
     if n <= start:
         return {"up": st_up, "down": st_down, "direction": direction, "signals": signals}
 
-    final_upper[start] = basic_upper[start]
-    final_lower[start] = basic_lower[start]
-    direction[start] = 1 if closes[start] >= hl2[start] else -1
-
-    for i in range(start + 1, n):
-        if np.isnan(basic_upper[i]) or np.isnan(basic_lower[i]):
+    for i in range(start, n):
+        if np.isnan(atr_arr[i]):
             continue
-        # Final upper band
-        if basic_upper[i] < final_upper[i - 1] or closes[i - 1] > final_upper[i - 1]:
-            final_upper[i] = basic_upper[i]
-        else:
-            final_upper[i] = final_upper[i - 1]
+        ub = hl2[i] + multiplier * atr_arr[i]
+        lb = hl2[i] - multiplier * atr_arr[i]
 
-        # Final lower band
-        if basic_lower[i] > final_lower[i - 1] or closes[i - 1] < final_lower[i - 1]:
-            final_lower[i] = basic_lower[i]
+        if i == start or np.isnan(atr_arr[i - 1]):
+            upper_band[i] = ub
+            lower_band[i] = lb
+            # Pine Script default awal: direction = bearish (-1) sampai close menembus upperBand
+            direction[i] = 1 if closes[i] > ub else -1
+            st_val[i] = lower_band[i] if direction[i] == 1 else upper_band[i]
         else:
-            final_lower[i] = final_lower[i - 1]
+            prev_lb = lower_band[i - 1]
+            prev_ub = upper_band[i - 1]
+            # Pine Script band persistence:
+            lower_band[i] = lb if (lb > prev_lb or closes[i - 1] < prev_lb) else prev_lb
+            upper_band[i] = ub if (ub < prev_ub or closes[i - 1] > prev_ub) else prev_ub
 
-        prev_dir = direction[i - 1]
-        if prev_dir == -1 and closes[i] > final_upper[i]:
-            direction[i] = 1
-            signals.append({"index": i, "type": "BUY", "price": round(float(closes[i]), 2)})
-        elif prev_dir == 1 and closes[i] < final_lower[i]:
-            direction[i] = -1
-            signals.append({"index": i, "type": "SELL", "price": round(float(closes[i]), 2)})
-        else:
-            direction[i] = prev_dir
+            prev_dir = direction[i - 1]
+            if prev_dir == -1:
+                direction[i] = 1 if closes[i] > upper_band[i] else -1
+            else:
+                direction[i] = -1 if closes[i] < lower_band[i] else 1
+
+            st_val[i] = lower_band[i] if direction[i] == 1 else upper_band[i]
+
+            if direction[i] != prev_dir:
+                signals.append({
+                    "index": i,
+                    "type": "BUY" if direction[i] == 1 else "SELL",
+                    "price": round(float(closes[i]), 2),
+                    "st_level": round(float(st_val[i]), 2),
+                })
 
         if direction[i] == 1:
-            st_up[i] = final_lower[i]
-        elif direction[i] == -1:
-            st_down[i] = final_upper[i]
-
-    if direction[start] == 1:
-        st_up[start] = final_lower[start]
-    else:
-        st_down[start] = final_upper[start]
+            st_up[i] = st_val[i]
+        else:
+            st_down[i] = st_val[i]
 
     return {"up": st_up, "down": st_down, "direction": direction, "signals": signals}
 
