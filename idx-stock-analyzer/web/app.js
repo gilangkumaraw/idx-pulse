@@ -826,6 +826,12 @@ function renderCanvasFallback(container, data) {
 // --- Custom Technical Screener ala TradingView ---
 const BUILTIN_PRESETS = {
   all: [],
+  radar_2y: [
+    { type: "price_vs_ma", ma_type: "SMA", period: 50, op: "above" },
+    { type: "price_vs_ma", ma_type: "EMA", period: 20, op: "above" },
+    { type: "macd", fast: 12, slow: 26, signal: 9, op: "bullish" },
+    { type: "rvol", period: 20, op: "above", value: 1.5 },
+  ],
   ema10_sma30: [
     { type: "ma_cross", ma1_type: "EMA", period1: 10, op: "above", ma2_type: "SMA", period2: 30 },
   ],
