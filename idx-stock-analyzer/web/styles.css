@@ -564,6 +564,44 @@ body {
 .dot-purple { background: #a78bfa; }
 .dot-slate { background: #64748b; }
 .dot-emerald { background: #10b981; }
+.dot-pink { background: #f472b6; }
+.dot-orange { background: #fb923c; }
+.dot-lime { background: #a3e635; }
+.dot-white { background: #f8fafc; }
+
+.chart-params-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 7px 10px;
+  margin-bottom: 10px;
+}
+
+.param-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.param-group input,
+.param-group select {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  padding: 4px 6px;
+  font-size: 12px;
+  font-family: "JetBrains Mono", monospace;
+}
+
+.param-group input {
+  width: 56px;
+  text-align: center;
+}
 
 .chart-box {
   width: 100%;

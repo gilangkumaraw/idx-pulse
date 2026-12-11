@@ -70,9 +70,23 @@ def _compute_local_consensus(summary: Dict[str, Any]) -> Dict[str, str]:
     }
 
 
-def _analyze_one(ticker: str, range_key: str, force_refresh: bool = False) -> Dict[str, Any]:
+def _analyze_one(
+    ticker: str,
+    range_key: str,
+    force_refresh: bool = False,
+    st_period: int = 10,
+    st_mult: float = 3.0,
+    cma_type: str = "EMA",
+    cma_period: int = 100,
+) -> Dict[str, Any]:
     raw = fetch_idx_candles(ticker, range_key=range_key, force_refresh=force_refresh)
-    analysis = analyze_ohlcv(raw["candles"])
+    analysis = analyze_ohlcv(
+        raw["candles"],
+        st_period=st_period,
+        st_mult=st_mult,
+        custom_ma_type=cma_type,
+        custom_ma_period=cma_period,
+    )
     tv = fetch_tv_quote(raw["ticker"])
     market_status = get_idx_market_status()
 
@@ -358,7 +372,19 @@ class StockAnalyzerHandler(BaseHTTPRequestHandler):
             range_key = (qs.get("range", ["1y"])[0] or "1y").strip()
             force_refresh = (qs.get("refresh", ["0"])[0] or "0").strip() == "1"
             try:
-                result = _analyze_one(ticker, range_key, force_refresh=force_refresh)
+                st_period = int(float(qs.get("st_period", ["10"])[0] or 10))
+                st_mult = float(qs.get("st_mult", ["3.0"])[0] or 3.0)
+                cma_type = (qs.get("cma_type", ["EMA"])[0] or "EMA").strip().upper()
+                cma_period = int(float(qs.get("cma_period", ["100"])[0] or 100))
+                result = _analyze_one(
+                    ticker,
+                    range_key,
+                    force_refresh=force_refresh,
+                    st_period=st_period,
+                    st_mult=st_mult,
+                    cma_type=cma_type,
+                    cma_period=cma_period,
+                )
                 self._send_json(result)
             except Exception as exc:
                 self._send_json({"error": str(exc)}, status=400)

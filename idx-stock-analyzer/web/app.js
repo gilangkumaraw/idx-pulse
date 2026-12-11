@@ -19,6 +19,8 @@ const state = {
     main: null,
     rsi: null,
     macd: null,
+    stoch: null,
+    adx: null,
   },
 };
 
@@ -106,8 +108,12 @@ async function loadAnalysis(ticker, range, forceRefresh = false) {
   showError("");
   try {
     const refreshParam = forceRefresh ? "&refresh=1" : "";
+    const stPeriod = document.getElementById("inp-st-period")?.value || 10;
+    const stMult = document.getElementById("inp-st-mult")?.value || 3;
+    const cmaType = document.getElementById("inp-cma-type")?.value || "EMA";
+    const cmaPeriod = document.getElementById("inp-cma-period")?.value || 100;
     const res = await fetch(
-      `/api/analyze?ticker=${encodeURIComponent(state.ticker)}&range=${encodeURIComponent(state.range)}${refreshParam}`
+      `/api/analyze?ticker=${encodeURIComponent(state.ticker)}&range=${encodeURIComponent(state.range)}&st_period=${encodeURIComponent(stPeriod)}&st_mult=${encodeURIComponent(stMult)}&cma_type=${encodeURIComponent(cmaType)}&cma_period=${encodeURIComponent(cmaPeriod)}${refreshParam}`
     );
     const json = await res.json();
     if (!res.ok || json.error) {
@@ -210,10 +216,27 @@ function renderAnalysis(data, isSilentRefresh = false) {
     summary.stoch_k !== null ? `${fmtNum(summary.stoch_k, 0)} / ${fmtNum(summary.stoch_d, 0)}` : "-";
   document.getElementById("m-ema20").textContent = summary.ema20 ? `Rp ${fmtIDR(summary.ema20)}` : "-";
   document.getElementById("m-sma50").textContent = summary.sma50 ? `Rp ${fmtIDR(summary.sma50)}` : "-";
+  const stEl = document.getElementById("m-supertrend");
+  if (stEl) {
+    stEl.textContent = summary.supertrend_dir || "-";
+    stEl.className = `mono ${summary.supertrend_dir === "BULLISH" ? "text-emerald" : summary.supertrend_dir === "BEARISH" ? "text-rose" : "text-amber"}`;
+  }
+  const adxEl = document.getElementById("m-adx");
+  if (adxEl) adxEl.textContent = summary.adx !== null && summary.adx !== undefined ? fmtNum(summary.adx, 1) : "-";
+  const cmaLbl = document.getElementById("cma-toggle-label");
+  if (cmaLbl && summary.custom_ma_label) cmaLbl.textContent = summary.custom_ma_label;
 
   document.getElementById("rsi-live-val").textContent = summary.rsi !== null ? `RSI: ${fmtNum(summary.rsi, 2)}` : "-";
   document.getElementById("macd-live-val").textContent =
     summary.macd !== null ? `MACD: ${fmtNum(summary.macd, 2)} | Sig: ${fmtNum(summary.macd_signal, 2)}` : "-";
+  const stochBadge = document.getElementById("stoch-live-val");
+  if (stochBadge) {
+    stochBadge.textContent = summary.stoch_k !== null ? `%K: ${fmtNum(summary.stoch_k, 1)} | %D: ${fmtNum(summary.stoch_d, 1)}` : "-";
+  }
+  const adxBadge = document.getElementById("adx-live-val");
+  if (adxBadge) {
+    adxBadge.textContent = summary.adx !== null && summary.adx !== undefined ? `ADX: ${fmtNum(summary.adx, 1)}` : "-";
+  }
   document.getElementById("chart-subtitle").textContent =
     `${meta.range_label || meta.interval} • ${data.candles.length} candle • Update ${meta.last_updated_wib || ""}`;
 
@@ -304,10 +327,12 @@ function setChartMode(mode) {
   const mainEl = document.getElementById("main-chart");
   const tvEl = document.getElementById("tv-widget-container");
   const togglesEl = document.getElementById("custom-overlay-toggles");
+  const paramsEl = document.getElementById("chart-params-bar");
 
   if (mode === "tv") {
     mainEl.classList.add("hidden");
     togglesEl.classList.add("hidden");
+    if (paramsEl) paramsEl.classList.add("hidden");
     tvEl.classList.remove("hidden");
     const sym = state.data?.meta?.tv_symbol || `IDX:${state.ticker}`;
     renderTradingViewWidget(sym);
@@ -315,6 +340,7 @@ function setChartMode(mode) {
     tvEl.classList.add("hidden");
     mainEl.classList.remove("hidden");
     togglesEl.classList.remove("hidden");
+    if (paramsEl) paramsEl.classList.remove("hidden");
     if (state.data) renderCharts(state.data);
   }
 }
@@ -339,7 +365,7 @@ function recalcLot() {
 }
 
 function destroyCharts() {
-  ["main", "rsi", "macd"].forEach((k) => {
+  ["main", "rsi", "macd", "stoch", "adx"].forEach((k) => {
     if (state.charts[k]) {
       state.charts[k].remove();
       state.charts[k] = null;
@@ -352,9 +378,13 @@ function renderCharts(data) {
   const mainEl = document.getElementById("main-chart");
   const rsiEl = document.getElementById("rsi-chart");
   const macdEl = document.getElementById("macd-chart");
+  const stochEl = document.getElementById("stoch-chart");
+  const adxEl = document.getElementById("adx-chart");
   mainEl.innerHTML = "";
   rsiEl.innerHTML = "";
   macdEl.innerHTML = "";
+  if (stochEl) stochEl.innerHTML = "";
+  if (adxEl) adxEl.innerHTML = "";
 
   if (typeof window.LightweightCharts === "undefined") {
     renderCanvasFallback(mainEl, data);
@@ -426,10 +456,48 @@ function renderCharts(data) {
 
   const times = data.series.time;
   const toLine = (arr) =>
-    times
-      .map((t, i) => (arr[i] !== null && arr[i] !== undefined ? { time: t, value: arr[i] } : null))
+    (arr || [])
+      .map((v, i) => (v !== null && v !== undefined ? { time: times[i], value: v } : null))
       .filter(Boolean);
 
+  // Supertrend (garis hijau bullish + merah bearish + marker panah BUY/SELL)
+  if (document.getElementById("toggle-supertrend")?.checked) {
+    const stUp = mainChart.addLineSeries({ color: "#10b981", lineWidth: 2.2, priceLineVisible: false, title: "ST+" });
+    const stDn = mainChart.addLineSeries({ color: "#f43f5e", lineWidth: 2.2, priceLineVisible: false, title: "ST-" });
+    stUp.setData(toLine(data.series.supertrend_up));
+    stDn.setData(toLine(data.series.supertrend_down));
+
+    const sigs = data.series.supertrend_signals || [];
+    if (sigs.length) {
+      candleSeries.setMarkers(
+        sigs.map((m) => ({
+          time: m.time,
+          position: m.type === "BUY" ? "belowBar" : "aboveBar",
+          color: m.type === "BUY" ? "#10b981" : "#f43f5e",
+          shape: m.type === "BUY" ? "arrowUp" : "arrowDown",
+          text: m.type,
+        }))
+      );
+    }
+  }
+  if (document.getElementById("toggle-vwap")?.checked) {
+    const s = mainChart.addLineSeries({ color: "#f472b6", lineWidth: 1.8, lineStyle: 2, priceLineVisible: false, title: "VWAP" });
+    s.setData(toLine(data.series.vwap));
+  }
+  if (document.getElementById("toggle-ichi")?.checked) {
+    const tk = mainChart.addLineSeries({ color: "#22d3ee", lineWidth: 1.3, priceLineVisible: false, title: "Tenkan" });
+    const kj = mainChart.addLineSeries({ color: "#fb923c", lineWidth: 1.5, priceLineVisible: false, title: "Kijun" });
+    const sa = mainChart.addLineSeries({ color: "rgba(16, 185, 129, 0.55)", lineWidth: 1, lineStyle: 2, priceLineVisible: false });
+    const sb = mainChart.addLineSeries({ color: "rgba(244, 63, 94, 0.55)", lineWidth: 1, lineStyle: 2, priceLineVisible: false });
+    tk.setData(toLine(data.series.ichi_tenkan));
+    kj.setData(toLine(data.series.ichi_kijun));
+    sa.setData(toLine(data.series.ichi_senkou_a));
+    sb.setData(toLine(data.series.ichi_senkou_b));
+  }
+  if (document.getElementById("toggle-ema9")?.checked) {
+    const s = mainChart.addLineSeries({ color: "#a3e635", lineWidth: 1.5, priceLineVisible: false, title: "EMA9" });
+    s.setData(toLine(data.series.ema9));
+  }
   if (document.getElementById("toggle-ema20").checked) {
     const s = mainChart.addLineSeries({ color: "#38bdf8", lineWidth: 1.8, priceLineVisible: false });
     s.setData(toLine(data.series.ema20));
@@ -441,6 +509,10 @@ function renderCharts(data) {
   if (document.getElementById("toggle-sma200").checked) {
     const s = mainChart.addLineSeries({ color: "#a78bfa", lineWidth: 1.8, priceLineVisible: false });
     s.setData(toLine(data.series.sma200));
+  }
+  if (document.getElementById("toggle-cma")?.checked) {
+    const s = mainChart.addLineSeries({ color: "#f8fafc", lineWidth: 1.8, priceLineVisible: false, title: data.summary?.custom_ma_label || "MA" });
+    s.setData(toLine(data.series.custom_ma));
   }
   if (document.getElementById("toggle-bb").checked) {
     const u = mainChart.addLineSeries({ color: "rgba(148, 163, 184, 0.5)", lineWidth: 1, lineStyle: 2, priceLineVisible: false });
@@ -507,6 +579,41 @@ function renderCharts(data) {
   const sigLine = macdChart.addLineSeries({ color: "#f59e0b", lineWidth: 1.6, priceLineVisible: false });
   sigLine.setData(toLine(data.series.macd_signal));
   macdChart.timeScale().fitContent();
+
+  // 4. Stochastic Sub-chart
+  if (stochEl) {
+    const stochChart = window.LightweightCharts.createChart(stochEl, {
+      ...commonOpts,
+      width: stochEl.clientWidth,
+      height: stochEl.clientHeight,
+    });
+    state.charts.stoch = stochChart;
+    const kLine = stochChart.addLineSeries({ color: "#38bdf8", lineWidth: 1.7, priceLineVisible: false });
+    const dLine = stochChart.addLineSeries({ color: "#f59e0b", lineWidth: 1.5, priceLineVisible: false });
+    kLine.setData(toLine(data.series.stoch_k));
+    dLine.setData(toLine(data.series.stoch_d));
+    kLine.createPriceLine({ price: 80, color: "rgba(244, 63, 94, 0.45)", lineWidth: 1, lineStyle: 2, title: "80" });
+    kLine.createPriceLine({ price: 20, color: "rgba(16, 185, 129, 0.45)", lineWidth: 1, lineStyle: 2, title: "20" });
+    stochChart.timeScale().fitContent();
+  }
+
+  // 5. ADX Sub-chart
+  if (adxEl) {
+    const adxChart = window.LightweightCharts.createChart(adxEl, {
+      ...commonOpts,
+      width: adxEl.clientWidth,
+      height: adxEl.clientHeight,
+    });
+    state.charts.adx = adxChart;
+    const adxLine = adxChart.addLineSeries({ color: "#f8fafc", lineWidth: 2, priceLineVisible: false });
+    const pdiLine = adxChart.addLineSeries({ color: "rgba(16, 185, 129, 0.7)", lineWidth: 1.3, priceLineVisible: false });
+    const mdiLine = adxChart.addLineSeries({ color: "rgba(244, 63, 94, 0.7)", lineWidth: 1.3, priceLineVisible: false });
+    adxLine.setData(toLine(data.series.adx));
+    pdiLine.setData(toLine(data.series.plus_di));
+    mdiLine.setData(toLine(data.series.minus_di));
+    adxLine.createPriceLine({ price: 25, color: "rgba(245, 158, 11, 0.55)", lineWidth: 1, lineStyle: 2, title: "25" });
+    adxChart.timeScale().fitContent();
+  }
 }
 
 function renderCanvasFallback(container, data) {
@@ -1078,10 +1185,18 @@ document.querySelectorAll(".mode-btn").forEach((btn) => {
   btn.addEventListener("click", () => setChartMode(btn.dataset.mode));
 });
 
-["toggle-ema20", "toggle-sma50", "toggle-sma200", "toggle-bb", "toggle-sr"].forEach((id) => {
-  document.getElementById(id).addEventListener("change", () => {
-    if (state.data) renderCharts(state.data);
-  });
+[
+  "toggle-supertrend", "toggle-vwap", "toggle-ichi", "toggle-ema9",
+  "toggle-ema20", "toggle-sma50", "toggle-sma200", "toggle-cma", "toggle-bb", "toggle-sr",
+].forEach((id) => {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener("change", () => { if (state.data) renderCharts(state.data); });
+});
+
+document.getElementById("btn-apply-chart-params")?.addEventListener("click", () => {
+  const cmaChk = document.getElementById("toggle-cma");
+  if (cmaChk) cmaChk.checked = true;
+  loadAnalysis(state.ticker, state.range);
 });
 
 document.getElementById("calc-capital").addEventListener("input", recalcLot);

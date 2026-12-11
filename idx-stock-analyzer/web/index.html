@@ -134,12 +134,35 @@
                 </div>
               </div>
               <div id="custom-overlay-toggles" class="overlay-toggles">
+                <label class="toggle-pill"><input type="checkbox" id="toggle-supertrend" checked /><span class="dot dot-emerald"></span>Supertrend</label>
+                <label class="toggle-pill"><input type="checkbox" id="toggle-vwap" /><span class="dot dot-pink"></span>VWAP</label>
+                <label class="toggle-pill"><input type="checkbox" id="toggle-ichi" /><span class="dot dot-orange"></span>Ichimoku</label>
+                <label class="toggle-pill"><input type="checkbox" id="toggle-ema9" /><span class="dot dot-lime"></span>EMA 9</label>
                 <label class="toggle-pill"><input type="checkbox" id="toggle-ema20" checked /><span class="dot dot-cyan"></span>EMA 20</label>
                 <label class="toggle-pill"><input type="checkbox" id="toggle-sma50" checked /><span class="dot dot-amber"></span>SMA 50</label>
                 <label class="toggle-pill"><input type="checkbox" id="toggle-sma200" /><span class="dot dot-purple"></span>SMA 200</label>
+                <label class="toggle-pill"><input type="checkbox" id="toggle-cma" /><span class="dot dot-white"></span><span id="cma-toggle-label">EMA(100)</span></label>
                 <label class="toggle-pill"><input type="checkbox" id="toggle-bb" checked /><span class="dot dot-slate"></span>Bollinger</label>
                 <label class="toggle-pill"><input type="checkbox" id="toggle-sr" checked /><span class="dot dot-emerald"></span>S/R</label>
               </div>
+            </div>
+            <div id="chart-params-bar" class="chart-params-bar">
+              <div class="param-group">
+                <span class="rule-label">Supertrend:</span>
+                <input id="inp-st-period" type="number" value="10" min="3" max="50" title="Periode ATR Supertrend" />
+                <span class="rule-label">×</span>
+                <input id="inp-st-mult" type="number" value="3" step="0.5" min="0.5" max="10" title="Multiplier Supertrend" />
+              </div>
+              <div class="param-group">
+                <span class="rule-label">Custom MA:</span>
+                <select id="inp-cma-type">
+                  <option value="EMA" selected>EMA</option>
+                  <option value="SMA">SMA</option>
+                </select>
+                <input id="inp-cma-period" type="number" value="100" min="2" max="250" title="Periode Custom MA" />
+              </div>
+              <button id="btn-apply-chart-params" class="btn-secondary small-btn">Terapkan Parameter</button>
+              <span class="small-muted" style="margin-left:auto;">Gratis tanpa batas jumlah indikator</span>
             </div>
             <div id="main-chart" class="chart-box main-chart-box"></div>
             <div id="tv-widget-container" class="chart-box tv-chart-box hidden"></div>
@@ -160,6 +183,22 @@
                 <span id="macd-live-val" class="mono small-badge">-</span>
               </div>
               <div id="macd-chart" class="chart-box sub-chart-box"></div>
+            </div>
+
+            <div class="card chart-card">
+              <div class="card-header compact">
+                <h3 class="card-title">Stochastic (14, 3)</h3>
+                <span id="stoch-live-val" class="mono small-badge">-</span>
+              </div>
+              <div id="stoch-chart" class="chart-box sub-chart-box"></div>
+            </div>
+
+            <div class="card chart-card">
+              <div class="card-header compact">
+                <h3 class="card-title">ADX (14) • Kekuatan Tren</h3>
+                <span id="adx-live-val" class="mono small-badge">-</span>
+              </div>
+              <div id="adx-chart" class="chart-box sub-chart-box"></div>
             </div>
           </div>
         </div>
@@ -197,6 +236,14 @@
               <div class="mini-metric">
                 <span>SMA 50</span>
                 <strong id="m-sma50" class="mono">-</strong>
+              </div>
+              <div class="mini-metric">
+                <span>Supertrend</span>
+                <strong id="m-supertrend" class="mono">-</strong>
+              </div>
+              <div class="mini-metric">
+                <span>ADX (14)</span>
+                <strong id="m-adx" class="mono">-</strong>
               </div>
             </div>
           </div>

@@ -171,6 +171,177 @@ def atr(
     return result
 
 
+def supertrend(
+    highs: np.ndarray,
+    lows: np.ndarray,
+    closes: np.ndarray,
+    period: int = 10,
+    multiplier: float = 3.0,
+) -> Dict[str, Any]:
+    """
+    Supertrend berbasis ATR.
+    Mengembalikan:
+      - up: nilai garis Supertrend saat tren bullish (NaN saat bearish)
+      - down: nilai garis Supertrend saat tren bearish (NaN saat bullish)
+      - direction: +1 (bullish) / -1 (bearish)
+      - signals: daftar index flip BUY / SELL
+    """
+    n = len(closes)
+    atr_arr = atr(highs, lows, closes, period)
+    hl2 = (highs + lows) / 2.0
+    basic_upper = hl2 + multiplier * atr_arr
+    basic_lower = hl2 - multiplier * atr_arr
+
+    final_upper = np.full(n, np.nan, dtype=float)
+    final_lower = np.full(n, np.nan, dtype=float)
+    direction = np.zeros(n, dtype=int)
+    st_up = np.full(n, np.nan, dtype=float)
+    st_down = np.full(n, np.nan, dtype=float)
+    signals: List[Dict[str, Any]] = []
+
+    start = period
+    if n <= start:
+        return {"up": st_up, "down": st_down, "direction": direction, "signals": signals}
+
+    final_upper[start] = basic_upper[start]
+    final_lower[start] = basic_lower[start]
+    direction[start] = 1 if closes[start] >= hl2[start] else -1
+
+    for i in range(start + 1, n):
+        if np.isnan(basic_upper[i]) or np.isnan(basic_lower[i]):
+            continue
+        # Final upper band
+        if basic_upper[i] < final_upper[i - 1] or closes[i - 1] > final_upper[i - 1]:
+            final_upper[i] = basic_upper[i]
+        else:
+            final_upper[i] = final_upper[i - 1]
+
+        # Final lower band
+        if basic_lower[i] > final_lower[i - 1] or closes[i - 1] < final_lower[i - 1]:
+            final_lower[i] = basic_lower[i]
+        else:
+            final_lower[i] = final_lower[i - 1]
+
+        prev_dir = direction[i - 1]
+        if prev_dir == -1 and closes[i] > final_upper[i]:
+            direction[i] = 1
+            signals.append({"index": i, "type": "BUY", "price": round(float(closes[i]), 2)})
+        elif prev_dir == 1 and closes[i] < final_lower[i]:
+            direction[i] = -1
+            signals.append({"index": i, "type": "SELL", "price": round(float(closes[i]), 2)})
+        else:
+            direction[i] = prev_dir
+
+        if direction[i] == 1:
+            st_up[i] = final_lower[i]
+        elif direction[i] == -1:
+            st_down[i] = final_upper[i]
+
+    if direction[start] == 1:
+        st_up[start] = final_lower[start]
+    else:
+        st_down[start] = final_upper[start]
+
+    return {"up": st_up, "down": st_down, "direction": direction, "signals": signals}
+
+
+def vwap(
+    highs: np.ndarray,
+    lows: np.ndarray,
+    closes: np.ndarray,
+    volumes: np.ndarray,
+    window: int = 20,
+) -> np.ndarray:
+    """Rolling VWAP (20-bar) agar akurat baik di chart harian maupun intraday."""
+    n = len(closes)
+    out = np.full(n, np.nan, dtype=float)
+    tp = (highs + lows + closes) / 3.0
+    tpv = tp * volumes
+    for i in range(n):
+        start = max(0, i - window + 1)
+        vol_sum = float(np.sum(volumes[start : i + 1]))
+        if vol_sum > 0:
+            out[i] = float(np.sum(tpv[start : i + 1])) / vol_sum
+        else:
+            out[i] = float(tp[i])
+    return out
+
+
+def ichimoku(
+    highs: np.ndarray,
+    lows: np.ndarray,
+    tenkan_p: int = 9,
+    kijun_p: int = 26,
+    senkou_b_p: int = 52,
+) -> Dict[str, np.ndarray]:
+    n = len(highs)
+    tenkan = np.full(n, np.nan, dtype=float)
+    kijun = np.full(n, np.nan, dtype=float)
+    senkou_a = np.full(n, np.nan, dtype=float)
+    senkou_b = np.full(n, np.nan, dtype=float)
+
+    for i in range(tenkan_p - 1, n):
+        tenkan[i] = (float(np.max(highs[i - tenkan_p + 1 : i + 1])) + float(np.min(lows[i - tenkan_p + 1 : i + 1]))) / 2.0
+    for i in range(kijun_p - 1, n):
+        kijun[i] = (float(np.max(highs[i - kijun_p + 1 : i + 1])) + float(np.min(lows[i - kijun_p + 1 : i + 1]))) / 2.0
+    for i in range(kijun_p - 1, n):
+        if not np.isnan(tenkan[i]) and not np.isnan(kijun[i]):
+            senkou_a[i] = (tenkan[i] + kijun[i]) / 2.0
+    for i in range(senkou_b_p - 1, n):
+        senkou_b[i] = (float(np.max(highs[i - senkou_b_p + 1 : i + 1])) + float(np.min(lows[i - senkou_b_p + 1 : i + 1]))) / 2.0
+
+    return {"tenkan": tenkan, "kijun": kijun, "senkou_a": senkou_a, "senkou_b": senkou_b}
+
+
+def adx(
+    highs: np.ndarray, lows: np.ndarray, closes: np.ndarray, period: int = 14
+) -> Dict[str, np.ndarray]:
+    n = len(closes)
+    adx_arr = np.full(n, np.nan, dtype=float)
+    plus_di = np.full(n, np.nan, dtype=float)
+    minus_di = np.full(n, np.nan, dtype=float)
+    if n <= period * 2:
+        return {"adx": adx_arr, "plus_di": plus_di, "minus_di": minus_di}
+
+    tr = np.zeros(n, dtype=float)
+    pdm = np.zeros(n, dtype=float)
+    mdm = np.zeros(n, dtype=float)
+    for i in range(1, n):
+        up_move = highs[i] - highs[i - 1]
+        down_move = lows[i - 1] - lows[i]
+        pdm[i] = up_move if (up_move > down_move and up_move > 0) else 0.0
+        mdm[i] = down_move if (down_move > up_move and down_move > 0) else 0.0
+        tr[i] = max(highs[i] - lows[i], abs(highs[i] - closes[i - 1]), abs(lows[i] - closes[i - 1]))
+
+    sm_tr = float(np.sum(tr[1 : period + 1]))
+    sm_pdm = float(np.sum(pdm[1 : period + 1]))
+    sm_mdm = float(np.sum(mdm[1 : period + 1]))
+    dx = np.full(n, np.nan, dtype=float)
+
+    for i in range(period, n):
+        if i > period:
+            sm_tr = sm_tr - (sm_tr / period) + tr[i]
+            sm_pdm = sm_pdm - (sm_pdm / period) + pdm[i]
+            sm_mdm = sm_mdm - (sm_mdm / period) + mdm[i]
+        if sm_tr > 0:
+            pdi = 100.0 * (sm_pdm / sm_tr)
+            mdi = 100.0 * (sm_mdm / sm_tr)
+            plus_di[i] = pdi
+            minus_di[i] = mdi
+            denom = pdi + mdi
+            dx[i] = (100.0 * abs(pdi - mdi) / denom) if denom > 0 else 0.0
+
+    first_adx_idx = period * 2 - 1
+    valid_dx = dx[period : first_adx_idx + 1]
+    if not np.any(np.isnan(valid_dx)):
+        adx_arr[first_adx_idx] = float(np.mean(valid_dx))
+        for i in range(first_adx_idx + 1, n):
+            if not np.isnan(dx[i]):
+                adx_arr[i] = (adx_arr[i - 1] * (period - 1) + dx[i]) / period
+
+    return {"adx": adx_arr, "plus_di": plus_di, "minus_di": minus_di}
+
+
 def detect_support_resistance(
     highs: np.ndarray,
     lows: np.ndarray,
@@ -242,10 +413,16 @@ def _last_valid(arr: np.ndarray, offset: int = 0) -> Optional[float]:
     return float(val)
 
 
-def analyze_ohlcv(candles: List[Dict[str, Any]]) -> Dict[str, Any]:
+def analyze_ohlcv(
+    candles: List[Dict[str, Any]],
+    st_period: int = 10,
+    st_mult: float = 3.0,
+    custom_ma_type: str = "EMA",
+    custom_ma_period: int = 100,
+) -> Dict[str, Any]:
     """
     Menjalankan seluruh analisis teknikal pada array candle OHLCV.
-    Tiap candle: {"time": "YYYY-MM-DD", "open": float, "high": float, "low": float, "close": float, "volume": int}
+    Tiap candle: {"time": "YYYY-MM-DD" | int, "open": float, "high": float, "low": float, "close": float, "volume": int}
     """
     if not candles or len(candles) < 15:
         raise ValueError("Data historis terlalu sedikit untuk analisis teknikal (minimal 15 hari).")
@@ -256,15 +433,24 @@ def analyze_ohlcv(candles: List[Dict[str, Any]]) -> Dict[str, Any]:
     closes = np.array([float(c["close"]) for c in candles], dtype=float)
     volumes = np.array([float(c["volume"]) for c in candles], dtype=float)
 
+    ema9 = ema(closes, 9)
     ema20 = ema(closes, 20)
     sma50 = sma(closes, 50)
     sma200 = sma(closes, 200)
+    custom_ma_p = max(2, min(250, int(custom_ma_period)))
+    custom_ma_t = "SMA" if str(custom_ma_type).upper() == "SMA" else "EMA"
+    custom_ma = sma(closes, custom_ma_p) if custom_ma_t == "SMA" else ema(closes, custom_ma_p)
+
     rsi14 = rsi(closes, 14)
     macd_res = macd(closes, 12, 26, 9)
     bb_res = bollinger_bands(closes, 20, 2.0)
     stoch_res = stochastic(highs, lows, closes, 14, 3)
     atr14 = atr(highs, lows, closes, 14)
     vol_sma20 = sma(volumes, 20)
+    st_res = supertrend(highs, lows, closes, max(3, min(50, int(st_period))), max(0.5, min(10.0, float(st_mult))))
+    vwap_arr = vwap(highs, lows, closes, volumes, 20)
+    ichi_res = ichimoku(highs, lows, 9, 26, 52)
+    adx_res = adx(highs, lows, closes, 14)
 
     sr_levels = detect_support_resistance(highs, lows, closes)
 
@@ -292,6 +478,10 @@ def analyze_ohlcv(candles: List[Dict[str, Any]]) -> Dict[str, Any]:
     last_vol = float(volumes[-1])
     last_vol_sma = _last_valid(vol_sma20)
     rvol = (last_vol / last_vol_sma) if (last_vol_sma and last_vol_sma > 0) else 1.0
+    last_st_dir = int(st_res["direction"][-1]) if len(st_res["direction"]) else 0
+    last_st_val = _last_valid(st_res["up"]) if last_st_dir == 1 else _last_valid(st_res["down"])
+    last_adx = _last_valid(adx_res["adx"])
+    last_vwap = _last_valid(vwap_arr)
 
     # --- Sistem Skoring Sinyal (-100 s/d +100) ---
     score = 0.0
@@ -467,6 +657,22 @@ def analyze_ohlcv(candles: List[Dict[str, Any]]) -> Dict[str, Any]:
                 "detail": f"Tekanan jual besar dengan volume {rvol:.2f}x rata-rata ({change_pct:.2f}%)."
             })
 
+    # 7. Supertrend (bobot +-10)
+    if last_st_dir == 1 and last_st_val is not None:
+        score += 10
+        reasons.append({
+            "indicator": f"Supertrend ({st_period},{st_mult:g})",
+            "bias": "bullish",
+            "detail": f"Supertrend dalam fase BULLISH (support dinamis di Rp {last_st_val:,.0f})."
+        })
+    elif last_st_dir == -1 and last_st_val is not None:
+        score -= 10
+        reasons.append({
+            "indicator": f"Supertrend ({st_period},{st_mult:g})",
+            "bias": "bearish",
+            "detail": f"Supertrend dalam fase BEARISH (resistance dinamis di Rp {last_st_val:,.0f})."
+        })
+
     # Clamp score -100..+100
     score = max(-100.0, min(100.0, score))
     score_int = int(round(score))
@@ -521,6 +727,11 @@ def analyze_ohlcv(candles: List[Dict[str, Any]]) -> Dict[str, Any]:
 
     # Return time-series lengkap untuk grafik
     times = [c["time"] for c in candles]
+    st_markers = [
+        {"time": times[sig["index"]], "type": sig["type"], "price": sig["price"]}
+        for sig in st_res["signals"]
+        if 0 <= sig["index"] < len(times)
+    ]
 
     return {
         "summary": {
@@ -551,6 +762,11 @@ def analyze_ohlcv(candles: List[Dict[str, Any]]) -> Dict[str, Any]:
             "atr_pct": round((atr_val / last_close) * 100.0, 2) if last_close > 0 else 0.0,
             "stoch_k": round(last_stoch_k, 2) if last_stoch_k is not None else None,
             "stoch_d": round(last_stoch_d, 2) if last_stoch_d is not None else None,
+            "supertrend_dir": "BULLISH" if last_st_dir == 1 else ("BEARISH" if last_st_dir == -1 else "NEUTRAL"),
+            "supertrend_val": round(last_st_val, 2) if last_st_val is not None else None,
+            "adx": round(last_adx, 2) if last_adx is not None else None,
+            "vwap": round(last_vwap, 2) if last_vwap is not None else None,
+            "custom_ma_label": f"{custom_ma_t}({custom_ma_p})",
             "bb_upper": round(last_bb_upper, 2) if last_bb_upper is not None else None,
             "bb_lower": round(last_bb_lower, 2) if last_bb_lower is not None else None,
             "bb_pctb": round(last_bb_pctb, 3) if last_bb_pctb is not None else None,
@@ -586,15 +802,30 @@ def analyze_ohlcv(candles: List[Dict[str, Any]]) -> Dict[str, Any]:
         "candles": candles,
         "series": {
             "time": times,
+            "ema9": _to_clean_list(ema9, 2),
             "ema20": _to_clean_list(ema20, 2),
             "sma50": _to_clean_list(sma50, 2),
             "sma200": _to_clean_list(sma200, 2),
+            "custom_ma": _to_clean_list(custom_ma, 2),
             "bb_upper": _to_clean_list(bb_res["upper"], 2),
             "bb_middle": _to_clean_list(bb_res["middle"], 2),
             "bb_lower": _to_clean_list(bb_res["lower"], 2),
+            "supertrend_up": _to_clean_list(st_res["up"], 2),
+            "supertrend_down": _to_clean_list(st_res["down"], 2),
+            "supertrend_signals": st_markers,
+            "vwap": _to_clean_list(vwap_arr, 2),
+            "ichi_tenkan": _to_clean_list(ichi_res["tenkan"], 2),
+            "ichi_kijun": _to_clean_list(ichi_res["kijun"], 2),
+            "ichi_senkou_a": _to_clean_list(ichi_res["senkou_a"], 2),
+            "ichi_senkou_b": _to_clean_list(ichi_res["senkou_b"], 2),
             "rsi": _to_clean_list(rsi14, 2),
             "macd": _to_clean_list(macd_res["macd"], 2),
             "macd_signal": _to_clean_list(macd_res["signal"], 2),
             "macd_hist": _to_clean_list(macd_res["histogram"], 2),
+            "stoch_k": _to_clean_list(stoch_res["k"], 2),
+            "stoch_d": _to_clean_list(stoch_res["d"], 2),
+            "adx": _to_clean_list(adx_res["adx"], 2),
+            "plus_di": _to_clean_list(adx_res["plus_di"], 2),
+            "minus_di": _to_clean_list(adx_res["minus_di"], 2),
         },
     }
