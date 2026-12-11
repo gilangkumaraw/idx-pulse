@@ -467,21 +467,22 @@ function renderCharts(data) {
       return v !== null && v !== undefined ? { time: t, value: v } : { time: t };
     });
 
-  // Supertrend ala TradingView (digambar langsung per segmen: cloud fill + garis tajam tanpa garis diagonal nyambung)
+  // SuperTrend gaya Stockbit (garis putus tegas hijau/merah + panah kecil tepat di garis flip + badge SuperTrend)
   if (document.getElementById("toggle-supertrend")?.checked) {
     const stPeriod = document.getElementById("inp-st-period")?.value || 10;
     const stMult = document.getElementById("inp-st-mult")?.value || 3;
     const stVal = data.summary?.supertrend_val;
     const stDir = data.summary?.supertrend_dir;
-    const valColor = stDir === "BULLISH" ? "#089981" : "#f23645";
+    const valColor = stDir === "BULLISH" ? "#16a34a" : "#dc2626";
+    const showCloud = Boolean(document.getElementById("toggle-st-cloud")?.checked);
 
-    // Floating legend ala TradingView di pojok kiri atas chart
+    // Floating legend di pojok kiri atas chart
     const legendEl = document.createElement("div");
     legendEl.className = "chart-st-legend";
-    legendEl.innerHTML = `<span>Supertrend ${stPeriod} ${stMult}</span><strong style="color:${valColor}">${stVal ? fmtIDR(stVal) : "-"}</strong>`;
+    legendEl.innerHTML = `<span>SuperTrend (${stPeriod}, ${stMult})</span><strong style="color:${stDir === "BULLISH" ? "#22c55e" : "#ef4444"}">${stVal ? fmtIDR(stVal) : "-"}</strong>`;
     mainEl.appendChild(legendEl);
 
-    // 1 badge harga di sumbu kanan untuk level Supertrend yang sedang aktif
+    // Badge harga 'SuperTrend' di sumbu kanan
     if (stVal) {
       candleSeries.createPriceLine({
         price: stVal,
@@ -489,32 +490,17 @@ function renderCharts(data) {
         lineWidth: 1,
         lineStyle: 3,
         axisLabelVisible: true,
-        title: "ST",
+        title: "SuperTrend",
       });
     }
 
-    // Cloud fill transparan + garis Supertrend per segmen terpisah (nol garis diagonal)
+    // Garis SuperTrend per segmen + panah kecil hijau/merah di titik flip (persis Stockbit) + opsi cloud
     try {
-      const cloudPrimitive = createSupertrendCloudPrimitive(mainChart, candleSeries, data);
+      const stPrimitive = createSupertrendCloudPrimitive(mainChart, candleSeries, data, showCloud);
       if (typeof candleSeries.attachPrimitive === "function") {
-        candleSeries.attachPrimitive(cloudPrimitive);
+        candleSeries.attachPrimitive(stPrimitive);
       }
     } catch {}
-
-    if (document.getElementById("toggle-st-markers")?.checked) {
-      const sigs = data.series.supertrend_signals || [];
-      if (sigs.length) {
-        candleSeries.setMarkers(
-          sigs.map((m) => ({
-            time: m.time,
-            position: m.type === "BUY" ? "belowBar" : "aboveBar",
-            color: m.type === "BUY" ? "#089981" : "#f23645",
-            shape: m.type === "BUY" ? "arrowUp" : "arrowDown",
-            text: m.type,
-          }))
-        );
-      }
-    }
   }
   if (document.getElementById("toggle-vwap")?.checked) {
     const s = mainChart.addLineSeries({ color: "#f472b6", lineWidth: 1.8, lineStyle: 2, priceLineVisible: false, title: "VWAP" });
@@ -652,47 +638,87 @@ function renderCharts(data) {
   }
 }
 
-function createSupertrendCloudPrimitive(chart, series, data) {
+function createSupertrendCloudPrimitive(chart, series, data, showCloud = false) {
   const candles = data.candles || [];
   const upArr = data.series?.supertrend_up || [];
   const dnArr = data.series?.supertrend_down || [];
   let _chart = chart;
   let _series = series;
 
+  const drawArrow = (ctx, x, y, isUp, color) => {
+    ctx.save();
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    if (isUp) {
+      // Panah hijau menghadap ke atas tepat di titik mulai garis bullish
+      const ay = y - 6;
+      ctx.moveTo(x, ay - 6);
+      ctx.lineTo(x + 5, ay);
+      ctx.lineTo(x + 2, ay);
+      ctx.lineTo(x + 2, ay + 5);
+      ctx.lineTo(x - 2, ay + 5);
+      ctx.lineTo(x - 2, ay);
+      ctx.lineTo(x - 5, ay);
+    } else {
+      // Panah merah menghadap ke bawah tepat di titik mulai garis bearish
+      const ay = y + 6;
+      ctx.moveTo(x, ay + 6);
+      ctx.lineTo(x + 5, ay);
+      ctx.lineTo(x + 2, ay);
+      ctx.lineTo(x + 2, ay - 5);
+      ctx.lineTo(x - 2, ay - 5);
+      ctx.lineTo(x - 2, ay);
+      ctx.lineTo(x - 5, ay);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  };
+
   const drawCloud = (ctx) => {
     const ts = _chart.timeScale();
-    const drawRibbon = (stArr, fillColor, lineColor) => {
+    const drawRibbon = (stArr, fillColor, lineColor, isUp) => {
       let seg = [];
+      let segCount = 0;
       const flush = () => {
-        if (seg.length < 2) {
+        if (seg.length < 1) {
           seg = [];
           return;
         }
         ctx.save();
-        // 1. Arsir cloud transparan antara bodyMiddle dan garis Supertrend
-        ctx.beginPath();
-        ctx.moveTo(seg[0].x, seg[0].yMid);
-        for (let k = 1; k < seg.length; k++) {
-          ctx.lineTo(seg[k].x, seg[k].yMid);
+        if (showCloud && seg.length >= 2) {
+          ctx.beginPath();
+          ctx.moveTo(seg[0].x, seg[0].yMid);
+          for (let k = 1; k < seg.length; k++) {
+            ctx.lineTo(seg[k].x, seg[k].yMid);
+          }
+          for (let k = seg.length - 1; k >= 0; k--) {
+            ctx.lineTo(seg[k].x, seg[k].ySt);
+          }
+          ctx.closePath();
+          ctx.fillStyle = fillColor;
+          ctx.fill();
         }
-        for (let k = seg.length - 1; k >= 0; k--) {
-          ctx.lineTo(seg[k].x, seg[k].ySt);
-        }
-        ctx.closePath();
-        ctx.fillStyle = fillColor;
-        ctx.fill();
 
-        // 2. Garis Supertrend tajam hanya sepanjang segmen aktif (tanpa garis diagonal antar-tren)
-        ctx.beginPath();
-        ctx.moveTo(seg[0].x, seg[0].ySt);
-        for (let k = 1; k < seg.length; k++) {
-          ctx.lineTo(seg[k].x, seg[k].ySt);
+        if (seg.length >= 2) {
+          ctx.beginPath();
+          ctx.moveTo(seg[0].x, seg[0].ySt);
+          for (let k = 1; k < seg.length; k++) {
+            ctx.lineTo(seg[k].x, seg[k].ySt);
+          }
+          ctx.strokeStyle = lineColor;
+          ctx.lineWidth = 2.4;
+          ctx.lineJoin = "round";
+          ctx.lineCap = "round";
+          ctx.stroke();
         }
-        ctx.strokeStyle = lineColor;
-        ctx.lineWidth = 1.8;
-        ctx.lineJoin = "round";
-        ctx.stroke();
+
+        // Gambar panah kecil di awal segmen flip (kecuali bar paling pertama dari history)
+        if (seg[0].idx > 10 || segCount > 0) {
+          drawArrow(ctx, seg[0].x, seg[0].ySt, isUp, lineColor);
+        }
         ctx.restore();
+        segCount++;
         seg = [];
       };
 
@@ -710,13 +736,13 @@ function createSupertrendCloudPrimitive(chart, series, data) {
           flush();
           continue;
         }
-        seg.push({ x, yMid, ySt });
+        seg.push({ idx: i, x, yMid, ySt });
       }
       flush();
     };
 
-    drawRibbon(upArr, "rgba(8, 153, 129, 0.17)", "#089981");
-    drawRibbon(dnArr, "rgba(242, 54, 69, 0.20)", "#f23645");
+    drawRibbon(upArr, "rgba(22, 163, 74, 0.14)", "#16a34a", true);
+    drawRibbon(dnArr, "rgba(220, 38, 38, 0.16)", "#dc2626", false);
   };
 
   const renderer = {
@@ -1328,7 +1354,7 @@ document.querySelectorAll(".mode-btn").forEach((btn) => {
 });
 
 [
-  "toggle-supertrend", "toggle-st-markers", "toggle-vwap", "toggle-ichi", "toggle-ema9",
+  "toggle-supertrend", "toggle-st-cloud", "toggle-vwap", "toggle-ichi", "toggle-ema9",
   "toggle-ema20", "toggle-sma50", "toggle-sma200", "toggle-cma", "toggle-bb", "toggle-sr",
 ].forEach((id) => {
   const el = document.getElementById(id);
