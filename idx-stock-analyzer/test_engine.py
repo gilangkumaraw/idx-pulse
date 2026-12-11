@@ -3,6 +3,7 @@
 import unittest
 import numpy as np
 
+from engine.custom_screener import evaluate_custom_rules
 from engine.data_fetcher import fetch_idx_candles, normalize_idx_ticker
 from engine.tradingview_scanner import _parse_row, tv_recommend_label
 from engine.indicators import (
@@ -94,6 +95,21 @@ class TestIDXAnalyzer(unittest.TestCase):
             self.assertIsInstance(raw["candles"][0]["time"], int)
             res = analyze_ohlcv(raw["candles"])
             self.assertGreater(res["summary"]["close"], 0)
+
+    def test_custom_screener_rules(self):
+        raw = fetch_idx_candles("BBCA", range_key="1y")
+        rules = [
+            {"type": "price_vs_ma", "ma_type": "SMA", "period": 100, "op": "above"},
+            {"type": "ma_cross", "ma1_type": "EMA", "period1": 10, "op": "above", "ma2_type": "SMA", "period2": 30},
+            {"type": "stochastic", "k_period": 5, "d_period": 3, "op": "between", "value": 0, "value2": 100},
+            {"type": "rsi", "period": 7, "op": "between", "value": 0, "value2": 100},
+        ]
+        ev = evaluate_custom_rules(raw["candles"], rules)
+        self.assertEqual(len(ev["rule_results"]), 4)
+        self.assertEqual(ev["rule_results"][0]["label"], "SMA(100)")
+        self.assertEqual(ev["rule_results"][1]["label"], "EMA(10)/SMA(30)")
+        self.assertEqual(ev["rule_results"][2]["label"], "Stoch(5,3)")
+        self.assertEqual(ev["rule_results"][3]["label"], "RSI(7)")
 
 
 if __name__ == "__main__":

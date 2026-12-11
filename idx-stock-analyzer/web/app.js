@@ -10,6 +10,7 @@ const state = {
   data: null,
   screenerItems: [],
   screenerLoaded: false,
+  customRules: [],
   sortKey: "score",
   sortDir: "desc",
   charts: {
@@ -542,90 +543,354 @@ function renderCanvasFallback(container, data) {
   });
 }
 
-// --- Screener Multi-Faktor ---
-async function loadScreener() {
-  const tbody = document.getElementById("screener-tbody");
-  tbody.innerHTML = `<tr><td colspan="11" class="loading-cell">Memindai 30 emiten IDX secara paralel...</td></tr>`;
+// --- Custom Technical Screener ala TradingView ---
+const BUILTIN_PRESETS = {
+  all: [],
+  ema10_sma30: [
+    { type: "ma_cross", ma1_type: "EMA", period1: 10, op: "above", ma2_type: "SMA", period2: 30 },
+  ],
+  uptrend_100: [
+    { type: "price_vs_ma", ma_type: "SMA", period: 100, op: "above" },
+    { type: "price_vs_ma", ma_type: "EMA", period: 20, op: "above" },
+  ],
+  stoch_5_3: [
+    { type: "stochastic", k_period: 5, d_period: 3, op: "below", value: 25, value2: 80 },
+  ],
+  rsi_sup: [
+    { type: "rsi", period: 14, op: "below", value: 35, value2: 70 },
+    { type: "near_sr", level: "support", max_pct: 3.5 },
+  ],
+  breakout: [
+    { type: "price_vs_ma", ma_type: "EMA", period: 20, op: "above" },
+    { type: "macd", fast: 12, slow: 26, signal: 9, op: "bullish" },
+    { type: "rvol", period: 20, op: "above", value: 1.5 },
+  ],
+};
+
+function defaultRuleForType(type) {
+  switch (type) {
+    case "price_vs_ma":
+      return { type: "price_vs_ma", ma_type: "EMA", period: 20, op: "above" };
+    case "ma_cross":
+      return { type: "ma_cross", ma1_type: "EMA", period1: 10, op: "above", ma2_type: "SMA", period2: 30 };
+    case "stochastic":
+      return { type: "stochastic", k_period: 14, d_period: 3, op: "below", value: 20, value2: 80 };
+    case "rsi":
+      return { type: "rsi", period: 14, op: "below", value: 35, value2: 70 };
+    case "macd":
+      return { type: "macd", fast: 12, slow: 26, signal: 9, op: "bullish" };
+    case "bollinger":
+      return { type: "bollinger", period: 20, std: 2, op: "below_lower" };
+    case "rvol":
+      return { type: "rvol", period: 20, op: "above", value: 1.5 };
+    case "change_pct":
+      return { type: "change_pct", op: "above", value: 1.0, value2: 5.0 };
+    case "near_sr":
+      return { type: "near_sr", level: "support", max_pct: 3.5 };
+    default:
+      return { type: "price_vs_ma", ma_type: "EMA", period: 20, op: "above" };
+  }
+}
+
+function renderRuleParamsHTML(rule) {
+  if (rule.type === "price_vs_ma") {
+    return `
+      <span class="rule-label">Harga</span>
+      <select data-field="op">
+        <option value="above" ${rule.op === "above" ? "selected" : ""}>Di atas (&gt;)</option>
+        <option value="below" ${rule.op === "below" ? "selected" : ""}>Di bawah (&lt;)</option>
+        <option value="cross_up" ${rule.op === "cross_up" ? "selected" : ""}>Crosses Up</option>
+        <option value="cross_down" ${rule.op === "cross_down" ? "selected" : ""}>Crosses Down</option>
+      </select>
+      <select data-field="ma_type">
+        <option value="EMA" ${rule.ma_type === "EMA" ? "selected" : ""}>EMA</option>
+        <option value="SMA" ${rule.ma_type === "SMA" ? "selected" : ""}>SMA</option>
+      </select>
+      <span class="rule-label">Periode</span>
+      <input type="number" data-field="period" value="${rule.period ?? 20}" min="2" max="250" />
+    `;
+  }
+  if (rule.type === "ma_cross") {
+    return `
+      <select data-field="ma1_type">
+        <option value="EMA" ${rule.ma1_type === "EMA" ? "selected" : ""}>EMA</option>
+        <option value="SMA" ${rule.ma1_type === "SMA" ? "selected" : ""}>SMA</option>
+      </select>
+      <input type="number" data-field="period1" value="${rule.period1 ?? 10}" min="2" max="250" title="Periode MA 1" />
+      <select data-field="op">
+        <option value="above" ${rule.op === "above" ? "selected" : ""}>Di atas (&gt;)</option>
+        <option value="below" ${rule.op === "below" ? "selected" : ""}>Di bawah (&lt;)</option>
+        <option value="cross_up" ${rule.op === "cross_up" ? "selected" : ""}>Crosses Up</option>
+        <option value="cross_down" ${rule.op === "cross_down" ? "selected" : ""}>Crosses Down</option>
+      </select>
+      <select data-field="ma2_type">
+        <option value="SMA" ${rule.ma2_type === "SMA" ? "selected" : ""}>SMA</option>
+        <option value="EMA" ${rule.ma2_type === "EMA" ? "selected" : ""}>EMA</option>
+      </select>
+      <input type="number" data-field="period2" value="${rule.period2 ?? 30}" min="2" max="250" title="Periode MA 2" />
+    `;
+  }
+  if (rule.type === "stochastic") {
+    const showVal = ["below", "above", "between"].includes(rule.op);
+    const showVal2 = rule.op === "between";
+    return `
+      <span class="rule-label">%K</span>
+      <input type="number" data-field="k_period" value="${rule.k_period ?? 14}" min="2" max="100" />
+      <span class="rule-label">%D</span>
+      <input type="number" data-field="d_period" value="${rule.d_period ?? 3}" min="1" max="50" />
+      <select data-field="op">
+        <option value="below" ${rule.op === "below" ? "selected" : ""}>%K Di bawah (&lt;)</option>
+        <option value="above" ${rule.op === "above" ? "selected" : ""}>%K Di atas (&gt;)</option>
+        <option value="between" ${rule.op === "between" ? "selected" : ""}>%K Antara</option>
+        <option value="cross_up" ${rule.op === "cross_up" ? "selected" : ""}>%K Crosses Up %D</option>
+        <option value="cross_down" ${rule.op === "cross_down" ? "selected" : ""}>%K Crosses Down %D</option>
+      </select>
+      ${showVal ? `<input type="number" data-field="value" value="${rule.value ?? 20}" min="0" max="100" />` : ""}
+      ${showVal2 ? `<span class="rule-label">s/d</span><input type="number" data-field="value2" value="${rule.value2 ?? 80}" min="0" max="100" />` : ""}
+    `;
+  }
+  if (rule.type === "rsi") {
+    const showVal2 = rule.op === "between";
+    return `
+      <span class="rule-label">Periode</span>
+      <input type="number" data-field="period" value="${rule.period ?? 14}" min="2" max="100" />
+      <select data-field="op">
+        <option value="below" ${rule.op === "below" ? "selected" : ""}>Di bawah (&lt;)</option>
+        <option value="above" ${rule.op === "above" ? "selected" : ""}>Di atas (&gt;)</option>
+        <option value="between" ${rule.op === "between" ? "selected" : ""}>Antara</option>
+      </select>
+      <input type="number" data-field="value" value="${rule.value ?? 35}" min="0" max="100" />
+      ${showVal2 ? `<span class="rule-label">s/d</span><input type="number" data-field="value2" value="${rule.value2 ?? 70}" min="0" max="100" />` : ""}
+    `;
+  }
+  if (rule.type === "macd") {
+    return `
+      <span class="rule-label">Fast/Slow/Sig</span>
+      <input type="number" data-field="fast" value="${rule.fast ?? 12}" min="2" max="100" />
+      <input type="number" data-field="slow" value="${rule.slow ?? 26}" min="3" max="200" />
+      <input type="number" data-field="signal" value="${rule.signal ?? 9}" min="2" max="100" />
+      <select data-field="op">
+        <option value="bullish" ${rule.op === "bullish" ? "selected" : ""}>MACD &gt; Signal (Bullish)</option>
+        <option value="bearish" ${rule.op === "bearish" ? "selected" : ""}>MACD &lt; Signal (Bearish)</option>
+        <option value="cross_up" ${rule.op === "cross_up" ? "selected" : ""}>Bullish Crossover</option>
+        <option value="cross_down" ${rule.op === "cross_down" ? "selected" : ""}>Bearish Crossover</option>
+        <option value="above_zero" ${rule.op === "above_zero" ? "selected" : ""}>MACD &gt; 0</option>
+      </select>
+    `;
+  }
+  if (rule.type === "bollinger") {
+    return `
+      <span class="rule-label">Periode</span>
+      <input type="number" data-field="period" value="${rule.period ?? 20}" min="5" max="100" />
+      <span class="rule-label">Std</span>
+      <input type="number" data-field="std" value="${rule.std ?? 2}" step="0.5" min="0.5" max="4" />
+      <select data-field="op">
+        <option value="below_lower" ${rule.op === "below_lower" ? "selected" : ""}>Dekat/Di bawah Lower Band</option>
+        <option value="above_upper" ${rule.op === "above_upper" ? "selected" : ""}>Dekat/Di atas Upper Band</option>
+        <option value="above_mid" ${rule.op === "above_mid" ? "selected" : ""}>Di atas Middle Band</option>
+        <option value="below_mid" ${rule.op === "below_mid" ? "selected" : ""}>Di bawah Middle Band</option>
+      </select>
+    `;
+  }
+  if (rule.type === "rvol") {
+    return `
+      <span class="rule-label">Rata-rata</span>
+      <input type="number" data-field="period" value="${rule.period ?? 20}" min="2" max="100" />
+      <select data-field="op">
+        <option value="above" ${rule.op === "above" ? "selected" : ""}>Minimal (&ge;)</option>
+        <option value="below" ${rule.op === "below" ? "selected" : ""}>Maksimal (&le;)</option>
+      </select>
+      <input type="number" data-field="value" value="${rule.value ?? 1.5}" step="0.1" min="0" max="50" />
+      <span class="rule-label">x</span>
+    `;
+  }
+  if (rule.type === "change_pct") {
+    const showVal2 = rule.op === "between";
+    return `
+      <select data-field="op">
+        <option value="above" ${rule.op === "above" ? "selected" : ""}>Naik Minimal (&ge;)</option>
+        <option value="below" ${rule.op === "below" ? "selected" : ""}>Turun / Maks (&le;)</option>
+        <option value="between" ${rule.op === "between" ? "selected" : ""}>Antara</option>
+      </select>
+      <input type="number" data-field="value" value="${rule.value ?? 1}" step="0.5" />
+      ${showVal2 ? `<span class="rule-label">s/d</span><input type="number" data-field="value2" value="${rule.value2 ?? 5}" step="0.5" />` : ""}
+      <span class="rule-label">%</span>
+    `;
+  }
+  if (rule.type === "near_sr") {
+    return `
+      <select data-field="level">
+        <option value="support" ${rule.level === "support" ? "selected" : ""}>Dekat Support (S1)</option>
+        <option value="resistance" ${rule.level === "resistance" ? "selected" : ""}>Dekat Resistance (R1)</option>
+      </select>
+      <span class="rule-label">Jarak &le;</span>
+      <input type="number" data-field="max_pct" value="${rule.max_pct ?? 3.5}" step="0.5" min="0.5" max="20" />
+      <span class="rule-label">%</span>
+    `;
+  }
+  return "";
+}
+
+function renderFilterBuilder() {
+  const listEl = document.getElementById("filter-builder-list");
+  document.getElementById("active-filter-count").textContent = `${state.customRules.length} filter aktif`;
+
+  if (!state.customRules.length) {
+    listEl.innerHTML = `<div class="builder-empty">Belum ada filter custom. Klik <strong>+ Tambah Filter Teknikal</strong> atau pilih preset di atas untuk menyaring saham.</div>`;
+    return;
+  }
+
+  listEl.innerHTML = state.customRules
+    .map(
+      (rule, idx) => `
+      <div class="rule-row" data-idx="${idx}">
+        <select class="rule-type-select" data-idx="${idx}">
+          <option value="price_vs_ma" ${rule.type === "price_vs_ma" ? "selected" : ""}>Harga vs MA (SMA/EMA)</option>
+          <option value="ma_cross" ${rule.type === "ma_cross" ? "selected" : ""}>MA Cross (MA1 vs MA2)</option>
+          <option value="stochastic" ${rule.type === "stochastic" ? "selected" : ""}>Stochastic (K, D)</option>
+          <option value="rsi" ${rule.type === "rsi" ? "selected" : ""}>RSI (Custom)</option>
+          <option value="macd" ${rule.type === "macd" ? "selected" : ""}>MACD (Custom)</option>
+          <option value="bollinger" ${rule.type === "bollinger" ? "selected" : ""}>Bollinger Bands</option>
+          <option value="rvol" ${rule.type === "rvol" ? "selected" : ""}>Volume (RVOL)</option>
+          <option value="change_pct" ${rule.type === "change_pct" ? "selected" : ""}>Perubahan Harian (%)</option>
+          <option value="near_sr" ${rule.type === "near_sr" ? "selected" : ""}>Jarak Support / Resist</option>
+        </select>
+        <div class="rule-params">${renderRuleParamsHTML(rule)}</div>
+        <button class="btn-remove-rule" data-idx="${idx}" title="Hapus filter">✕</button>
+      </div>`
+    )
+    .join("");
+
+  listEl.querySelectorAll(".rule-type-select").forEach((sel) => {
+    sel.addEventListener("change", () => {
+      const idx = Number(sel.dataset.idx);
+      state.customRules[idx] = defaultRuleForType(sel.value);
+      document.querySelectorAll(".preset-btn").forEach((b) => b.classList.remove("active"));
+      renderFilterBuilder();
+    });
+  });
+
+  listEl.querySelectorAll(".rule-row").forEach((row) => {
+    const idx = Number(row.dataset.idx);
+    row.querySelectorAll("[data-field]").forEach((inp) => {
+      inp.addEventListener("change", () => {
+        const field = inp.dataset.field;
+        const val = inp.type === "number" ? Number(inp.value) : inp.value;
+        state.customRules[idx][field] = val;
+        document.querySelectorAll(".preset-btn").forEach((b) => b.classList.remove("active"));
+        if (field === "op") {
+          renderFilterBuilder();
+        }
+      });
+    });
+  });
+
+  listEl.querySelectorAll(".btn-remove-rule").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const idx = Number(btn.dataset.idx);
+      state.customRules.splice(idx, 1);
+      document.querySelectorAll(".preset-btn").forEach((b) => b.classList.remove("active"));
+      renderFilterBuilder();
+      loadScreener();
+    });
+  });
+}
+
+// --- Saved Custom Presets (localStorage) ---
+function loadSavedPresets() {
   try {
-    const res = await fetch(`/api/screener?range=${encodeURIComponent(state.range)}`);
+    return JSON.parse(localStorage.getItem("idx_pulse_presets") || "[]");
+  } catch {
+    return [];
+  }
+}
+
+function renderSavedPresets() {
+  const wrap = document.getElementById("custom-presets-wrap");
+  const saved = loadSavedPresets();
+  wrap.innerHTML = saved
+    .map(
+      (p, i) => `
+      <button class="preset-btn saved-preset-btn" data-sidx="${i}">
+        ★ ${p.name}<span class="preset-del" data-del="${i}" title="Hapus preset">×</span>
+      </button>`
+    )
+    .join("");
+
+  wrap.querySelectorAll(".saved-preset-btn").forEach((btn) => {
+    btn.addEventListener("click", (e) => {
+      if (e.target.dataset.del !== undefined) {
+        const delIdx = Number(e.target.dataset.del);
+        const list = loadSavedPresets();
+        list.splice(delIdx, 1);
+        localStorage.setItem("idx_pulse_presets", JSON.stringify(list));
+        renderSavedPresets();
+        return;
+      }
+      const sIdx = Number(btn.dataset.sidx);
+      const item = loadSavedPresets()[sIdx];
+      if (item) {
+        state.customRules = JSON.parse(JSON.stringify(item.rules));
+        document.querySelectorAll(".preset-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderFilterBuilder();
+        loadScreener();
+      }
+    });
+  });
+}
+
+async function ensureSectorsLoaded() {
+  const sectorSel = document.getElementById("screener-sector");
+  if (sectorSel.options.length > 1) return;
+  try {
+    const res = await fetch("/api/stocks");
     const json = await res.json();
+    (json.sectors || []).forEach((sec) => {
+      const opt = document.createElement("option");
+      opt.value = sec;
+      opt.textContent = sec;
+      sectorSel.appendChild(opt);
+    });
+  } catch {}
+}
+
+async function loadScreener() {
+  await ensureSectorsLoaded();
+  const tbody = document.getElementById("screener-tbody");
+  const tf = document.getElementById("screener-tf").value;
+  const sector = document.getElementById("screener-sector").value;
+  const signal = document.getElementById("screener-signal").value;
+
+  tbody.innerHTML = `<tr><td colspan="11" class="loading-cell">Memindai 30 emiten IDX dengan ${state.customRules.length} filter custom...</td></tr>`;
+  try {
+    const res = await fetch("/api/screener/custom", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        range: tf,
+        sector,
+        signal,
+        rules: state.customRules,
+      }),
+    });
+    const json = await res.json();
+    if (!res.ok || json.error) throw new Error(json.error || "Gagal menjalankan screener.");
     state.screenerItems = json.items || [];
     state.screenerLoaded = true;
     updateSourceBadge(json.source_summary);
-
-    // Populate sector select once
-    const sectorSel = document.getElementById("screener-sector");
-    if (sectorSel.options.length <= 1) {
-      const sectors = [...new Set(state.screenerItems.map((i) => i.sector))].sort();
-      sectors.forEach((sec) => {
-        const opt = document.createElement("option");
-        opt.value = sec;
-        opt.textContent = sec;
-        sectorSel.appendChild(opt);
-      });
-    }
     renderScreenerTable();
   } catch (err) {
     tbody.innerHTML = `<tr><td colspan="11" class="loading-cell text-rose">Gagal memuat screener: ${err.message}</td></tr>`;
   }
 }
 
-function getActiveFactorFilters() {
-  return {
-    sector: document.getElementById("screener-sector").value,
-    signal: document.getElementById("screener-signal").value,
-    ema20: document.getElementById("f-ema20").checked,
-    sma50: document.getElementById("f-sma50").checked,
-    sma200: document.getElementById("f-sma200").checked,
-    cross2050: document.getElementById("f-cross2050").checked,
-    rsiMode: document.getElementById("f-rsi").value,
-    macd: document.getElementById("f-macd").checked,
-    stochOs: document.getElementById("f-stoch-os").checked,
-    minRvol: parseFloat(document.getElementById("f-rvol").value) || 0,
-    bbMode: document.getElementById("f-bb").value,
-    nearSup: document.getElementById("f-near-sup").checked,
-    nearRes: document.getElementById("f-near-res").checked,
-  };
-}
-
-function resetFactorFilters(setAllPreset = true) {
-  document.getElementById("screener-sector").value = "ALL";
-  document.getElementById("screener-signal").value = "ALL";
-  ["f-ema20", "f-sma50", "f-sma200", "f-cross2050", "f-macd", "f-stoch-os", "f-near-sup", "f-near-res"].forEach(
-    (id) => (document.getElementById(id).checked = false)
-  );
-  document.getElementById("f-rsi").value = "ALL";
-  document.getElementById("f-rvol").value = "0";
-  document.getElementById("f-bb").value = "ALL";
-  if (setAllPreset) {
-    document.querySelectorAll(".preset-btn").forEach((b) => b.classList.toggle("active", b.dataset.preset === "all"));
-  }
-}
-
-function applyPreset(presetName) {
-  resetFactorFilters(false);
-  document.querySelectorAll(".preset-btn").forEach((b) => b.classList.toggle("active", b.dataset.preset === presetName));
-
-  if (presetName === "uptrend") {
-    document.getElementById("f-ema20").checked = true;
-    document.getElementById("f-sma50").checked = true;
-    document.getElementById("f-cross2050").checked = true;
-  } else if (presetName === "oversold") {
-    document.getElementById("f-rsi").value = "OVERSOLD";
-  } else if (presetName === "breakout") {
-    document.getElementById("f-ema20").checked = true;
-    document.getElementById("f-macd").checked = true;
-    document.getElementById("f-rvol").value = "1.5";
-  } else if (presetName === "support") {
-    document.getElementById("f-near-sup").checked = true;
-  } else if (presetName === "macd_mom") {
-    document.getElementById("f-macd").checked = true;
-    document.getElementById("f-rsi").value = "HEALTHY";
-  }
-  renderScreenerTable();
-}
-
 function buildFactorTags(item) {
+  if (item.rule_results && item.rule_results.length) {
+    return `<div class="factor-tags">${item.rule_results
+      .map((rr) => `<span class="ftag bull">${rr.label}: ${rr.value}</span>`)
+      .join("")}</div>`;
+  }
   const f = item.factors || {};
   const tags = [];
   if (f.above_ema20) tags.push(`<span class="ftag bull">&gt;EMA20</span>`);
@@ -633,64 +898,14 @@ function buildFactorTags(item) {
   if (f.above_sma200) tags.push(`<span class="ftag">&gt;SMA200</span>`);
   if (f.macd_bullish) tags.push(`<span class="ftag bull">MACD+</span>`);
   if (item.rsi !== null && item.rsi < 35) tags.push(`<span class="ftag warn">RSI OS</span>`);
-  if (item.rsi !== null && item.rsi > 70) tags.push(`<span class="ftag warn">RSI OB</span>`);
   if ((item.rvol || 0) >= 1.5) tags.push(`<span class="ftag bull">VOL ${fmtNum(item.rvol, 1)}x</span>`);
   if (f.near_support) tags.push(`<span class="ftag bull">Near S1</span>`);
-  if (f.near_resistance) tags.push(`<span class="ftag warn">Near R1</span>`);
-  if (f.bb_near_lower) tags.push(`<span class="ftag">Low BB</span>`);
   if (!tags.length) tags.push(`<span class="small-muted">-</span>`);
   return `<div class="factor-tags">${tags.slice(0, 5).join("")}</div>`;
 }
 
 function renderScreenerTable() {
-  const flt = getActiveFactorFilters();
-
-  // Hitung jumlah filter aktif
-  let activeCount = 0;
-  if (flt.sector !== "ALL") activeCount++;
-  if (flt.signal !== "ALL") activeCount++;
-  if (flt.ema20) activeCount++;
-  if (flt.sma50) activeCount++;
-  if (flt.sma200) activeCount++;
-  if (flt.cross2050) activeCount++;
-  if (flt.rsiMode !== "ALL") activeCount++;
-  if (flt.macd) activeCount++;
-  if (flt.stochOs) activeCount++;
-  if (flt.minRvol > 0) activeCount++;
-  if (flt.bbMode !== "ALL") activeCount++;
-  if (flt.nearSup) activeCount++;
-  if (flt.nearRes) activeCount++;
-  document.getElementById("active-filter-count").textContent = `${activeCount} filter aktif`;
-
-  const filtered = state.screenerItems.filter((item) => {
-    const f = item.factors || {};
-    if (flt.sector !== "ALL" && item.sector !== flt.sector) return false;
-    if (flt.signal === "BULLISH" && !["BUY", "STRONG BUY"].includes(item.signal)) return false;
-    if (flt.signal === "NEUTRAL" && item.signal !== "NEUTRAL") return false;
-    if (flt.signal === "BEARISH" && !["SELL", "STRONG SELL"].includes(item.signal)) return false;
-
-    if (flt.ema20 && !f.above_ema20) return false;
-    if (flt.sma50 && !f.above_sma50) return false;
-    if (flt.sma200 && !f.above_sma200) return false;
-    if (flt.cross2050 && !f.golden_cross_20_50) return false;
-
-    if (flt.rsiMode === "OVERSOLD" && !(item.rsi !== null && item.rsi < 35)) return false;
-    if (flt.rsiMode === "HEALTHY" && !(item.rsi !== null && item.rsi >= 45 && item.rsi <= 68)) return false;
-    if (flt.rsiMode === "OVERBOUGHT" && !(item.rsi !== null && item.rsi > 70)) return false;
-
-    if (flt.macd && !f.macd_bullish) return false;
-    if (flt.stochOs && !f.stoch_oversold) return false;
-    if (flt.minRvol > 0 && (item.rvol || 0) < flt.minRvol) return false;
-
-    if (flt.bbMode === "LOWER" && !f.bb_near_lower) return false;
-    if (flt.bbMode === "UPPER" && !f.bb_near_upper) return false;
-    if (flt.nearSup && !f.near_support) return false;
-    if (flt.nearRes && !f.near_resistance) return false;
-
-    return true;
-  });
-
-  // Sortir
+  const filtered = [...state.screenerItems];
   const dir = state.sortDir === "asc" ? 1 : -1;
   filtered.sort((a, b) => {
     const va = a[state.sortKey];
@@ -706,7 +921,7 @@ function renderScreenerTable() {
 
   const tbody = document.getElementById("screener-tbody");
   if (!filtered.length) {
-    tbody.innerHTML = `<tr><td colspan="11" class="loading-cell">Tidak ada saham yang memenuhi semua kombinasi filter tersebut. Coba kurangi beberapa centang filter atau klik <strong>Reset Filter</strong>.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="11" class="loading-cell">Tidak ada saham IDX yang cocok dengan semua aturan filter Anda. Coba longgarkan angka/periode filter atau klik <strong>Reset</strong>.</td></tr>`;
     return;
   }
 
@@ -738,6 +953,13 @@ function renderScreenerTable() {
       loadAnalysis(tr.dataset.ticker, state.range);
     });
   });
+}
+
+function applyPreset(presetName) {
+  state.customRules = JSON.parse(JSON.stringify(BUILTIN_PRESETS[presetName] || []));
+  document.querySelectorAll(".preset-btn").forEach((b) => b.classList.toggle("active", b.dataset.preset === presetName));
+  renderFilterBuilder();
+  loadScreener();
 }
 
 function switchTab(tabName) {
@@ -796,27 +1018,42 @@ document.querySelectorAll(".mode-btn").forEach((btn) => {
 
 document.getElementById("calc-capital").addEventListener("input", recalcLot);
 document.getElementById("calc-risk-pct").addEventListener("input", recalcLot);
-document.getElementById("screener-sector").addEventListener("change", renderScreenerTable);
-document.getElementById("screener-signal").addEventListener("change", renderScreenerTable);
+document.getElementById("screener-tf").addEventListener("change", loadScreener);
+document.getElementById("screener-sector").addEventListener("change", loadScreener);
+document.getElementById("screener-signal").addEventListener("change", loadScreener);
 document.getElementById("btn-refresh-screener").addEventListener("click", loadScreener);
+
 document.getElementById("btn-reset-filters").addEventListener("click", () => {
-  resetFactorFilters(true);
-  renderScreenerTable();
+  document.getElementById("screener-sector").value = "ALL";
+  document.getElementById("screener-signal").value = "ALL";
+  applyPreset("all");
+});
+
+document.getElementById("btn-add-rule").addEventListener("click", () => {
+  state.customRules.push(defaultRuleForType("price_vs_ma"));
+  document.querySelectorAll(".preset-btn").forEach((b) => b.classList.remove("active"));
+  renderFilterBuilder();
+});
+
+document.getElementById("btn-save-preset").addEventListener("click", () => {
+  if (!state.customRules.length) {
+    alert("Tambahkan minimal 1 filter teknikal terlebih dahulu sebelum menyimpan preset.");
+    return;
+  }
+  const name = prompt("Nama preset strategi Anda (mis. Swing EMA10/30):");
+  if (!name || !name.trim()) return;
+  const list = loadSavedPresets();
+  list.push({ name: name.trim().slice(0, 24), rules: JSON.parse(JSON.stringify(state.customRules)) });
+  localStorage.setItem("idx_pulse_presets", JSON.stringify(list));
+  renderSavedPresets();
 });
 
 document.querySelectorAll(".preset-btn").forEach((btn) => {
   btn.addEventListener("click", () => applyPreset(btn.dataset.preset));
 });
 
-[
-  "f-ema20", "f-sma50", "f-sma200", "f-cross2050",
-  "f-rsi", "f-macd", "f-stoch-os", "f-rvol", "f-bb", "f-near-sup", "f-near-res",
-].forEach((id) => {
-  document.getElementById(id).addEventListener("change", () => {
-    document.querySelectorAll(".preset-btn").forEach((b) => b.classList.remove("active"));
-    renderScreenerTable();
-  });
-});
+renderFilterBuilder();
+renderSavedPresets();
 
 document.querySelectorAll(".screener-table th.sortable").forEach((th) => {
   th.addEventListener("click", () => {

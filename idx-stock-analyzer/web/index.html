@@ -320,10 +320,15 @@
     <section id="tab-screener" class="tab-panel">
       <div class="card screener-toolbar">
         <div>
-          <h2 class="card-title">Multi-Factor Technical Screener IDX (30 Emiten)</h2>
-          <p class="card-sub">Kombinasikan berbagai faktor teknikal sesuai strategi Anda. Klik baris saham untuk membuka grafik lengkapnya.</p>
+          <h2 class="card-title">Custom Technical Screener IDX (30 Emiten)</h2>
+          <p class="card-sub">Pilih indikator &amp; periode bebas ala TradingView (EMA/SMA 10, 20, 30, 100; Stochastic 5,3 / 14,3 / 21,5; RSI; MACD; BB; RVOL).</p>
         </div>
         <div class="screener-controls">
+          <select id="screener-tf" title="Timeframe Screener">
+            <option value="1y" selected>TF: Harian (1D)</option>
+            <option value="1mo">TF: 1 Jam (1H)</option>
+            <option value="5d">TF: Intraday (15m)</option>
+          </select>
           <select id="screener-sector">
             <option value="ALL">Semua Sektor</option>
           </select>
@@ -333,76 +338,37 @@
             <option value="NEUTRAL">Netral</option>
             <option value="BEARISH">Sell / Strong Sell</option>
           </select>
-          <button id="btn-reset-filters" class="btn-secondary">Reset Filter</button>
-          <button id="btn-refresh-screener" class="btn-primary">Segarkan Scan</button>
+          <button id="btn-reset-filters" class="btn-secondary">Reset</button>
+          <button id="btn-refresh-screener" class="btn-primary">Jalankan Scan</button>
         </div>
       </div>
 
-      <!-- Preset Strategi 1-Klik -->
+      <!-- Preset Strategi & Dynamic Filter Builder ala TradingView -->
       <div class="card factor-panel">
         <div class="preset-row">
-          <span class="preset-label">Preset Strategi:</span>
+          <span class="preset-label">Preset:</span>
           <div class="preset-buttons" id="preset-buttons">
             <button class="preset-btn active" data-preset="all">Semua Saham</button>
-            <button class="preset-btn" data-preset="uptrend">Strong Uptrend</button>
-            <button class="preset-btn" data-preset="oversold">Rebound Oversold</button>
-            <button class="preset-btn" data-preset="breakout">Breakout Volume</button>
-            <button class="preset-btn" data-preset="support">Dekat Support</button>
-            <button class="preset-btn" data-preset="macd_mom">MACD Momentum</button>
+            <button class="preset-btn" data-preset="ema10_sma30">EMA 10 &gt; SMA 30</button>
+            <button class="preset-btn" data-preset="uptrend_100">Uptrend &gt; SMA 100</button>
+            <button class="preset-btn" data-preset="stoch_5_3">Stoch(5,3) Oversold</button>
+            <button class="preset-btn" data-preset="rsi_sup">RSI(14) OS + Support</button>
+            <button class="preset-btn" data-preset="breakout">Breakout Vol + MACD</button>
           </div>
-          <span id="active-filter-count" class="pill-muted">0 filter aktif</span>
+          <div id="custom-presets-wrap" class="preset-buttons" style="flex:0 1 auto;"></div>
+          <button id="btn-save-preset" class="btn-secondary small-btn">+ Simpan Preset</button>
         </div>
 
-        <div class="factor-groups">
-          <!-- Grup 1: Tren & Moving Average -->
-          <div class="factor-group">
-            <div class="factor-group-title">Tren & Moving Average</div>
-            <div class="factor-checks">
-              <label class="factor-check"><input type="checkbox" id="f-ema20" /><span>Harga &gt; EMA 20</span></label>
-              <label class="factor-check"><input type="checkbox" id="f-sma50" /><span>Harga &gt; SMA 50</span></label>
-              <label class="factor-check"><input type="checkbox" id="f-sma200" /><span>Harga &gt; SMA 200</span></label>
-              <label class="factor-check"><input type="checkbox" id="f-cross2050" /><span>EMA 20 &gt; SMA 50</span></label>
-            </div>
+        <div class="builder-header">
+          <div class="builder-title-wrap">
+            <span class="factor-group-title">Aturan Filter Teknikal (Logika AND)</span>
+            <span id="active-filter-count" class="pill-muted">0 filter aktif</span>
           </div>
+          <button id="btn-add-rule" class="btn-add-rule">+ Tambah Filter Teknikal</button>
+        </div>
 
-          <!-- Grup 2: Momentum & Oscillator -->
-          <div class="factor-group">
-            <div class="factor-group-title">Momentum &amp; Oscillator</div>
-            <div class="factor-select-row">
-              <select id="f-rsi">
-                <option value="ALL">RSI (14): Semua</option>
-                <option value="OVERSOLD">RSI Oversold (&lt; 35)</option>
-                <option value="HEALTHY">RSI Sehat (45 – 68)</option>
-                <option value="OVERBOUGHT">RSI Overbought (&gt; 70)</option>
-              </select>
-            </div>
-            <div class="factor-checks">
-              <label class="factor-check"><input type="checkbox" id="f-macd" /><span>MACD Bullish (Hist &gt; 0)</span></label>
-              <label class="factor-check"><input type="checkbox" id="f-stoch-os" /><span>Stochastic Oversold (&lt; 25)</span></label>
-            </div>
-          </div>
-
-          <!-- Grup 3: Volume, Bollinger & Level Kunci -->
-          <div class="factor-group">
-            <div class="factor-group-title">Volume, Bollinger &amp; Level Kunci</div>
-            <div class="factor-select-row two-col">
-              <select id="f-rvol">
-                <option value="0">RVOL: Semua</option>
-                <option value="1.2">RVOL &ge; 1.2x</option>
-                <option value="1.5">RVOL &ge; 1.5x (Ramai)</option>
-                <option value="2.0">RVOL &ge; 2.0x (Meledak)</option>
-              </select>
-              <select id="f-bb">
-                <option value="ALL">Bollinger: Semua</option>
-                <option value="LOWER">Dekat Lower Band</option>
-                <option value="UPPER">Dekat Upper Band</option>
-              </select>
-            </div>
-            <div class="factor-checks">
-              <label class="factor-check"><input type="checkbox" id="f-near-sup" /><span>Dekat Support (&le; 3.5%)</span></label>
-              <label class="factor-check"><input type="checkbox" id="f-near-res" /><span>Dekat Resistance (&le; 3.5%)</span></label>
-            </div>
-          </div>
+        <div id="filter-builder-list" class="builder-list">
+          <div class="builder-empty">Belum ada filter custom. Klik <strong>+ Tambah Filter Teknikal</strong> atau pilih preset di atas untuk menyaring saham.</div>
         </div>
       </div>
 
@@ -437,7 +403,7 @@
                 <th class="num sortable" data-sort="change_pct">Harian</th>
                 <th class="num sortable" data-sort="rsi">RSI (14)</th>
                 <th class="num sortable" data-sort="rvol">RVOL</th>
-                <th>Faktor Teknikal Terpenuhi</th>
+                <th>Nilai Indikator Custom / Faktor</th>
                 <th class="num">Support / Resist</th>
                 <th class="num sortable" data-sort="score">Skor ▾</th>
                 <th>Sinyal</th>

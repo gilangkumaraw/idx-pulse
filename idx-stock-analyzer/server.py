@@ -16,6 +16,7 @@ from typing import Any, Dict, List
 from urllib.parse import parse_qs, urlparse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
+from engine.custom_screener import evaluate_custom_rules
 from engine.data_fetcher import IDX_PRESETS, fetch_idx_candles, get_idx_market_status
 from engine.indicators import analyze_ohlcv
 from engine.tradingview_scanner import fetch_tv_batch, fetch_tv_quote
@@ -178,6 +179,41 @@ def _screener_from_tv(preset: Dict[str, Any], tv: Dict[str, Any]) -> Dict[str, A
     }
 
 
+def _custom_screener_item(
+    preset: Dict[str, Any], range_key: str, rules: List[Dict[str, Any]]
+) -> Dict[str, Any]:
+    raw = fetch_idx_candles(preset["ticker"], range_key=range_key)
+    analysis = analyze_ohlcv(raw["candles"])
+    eval_res = evaluate_custom_rules(raw["candles"], rules)
+    s = analysis["summary"]
+    lq = raw.get("live_quote")
+    close_p = lq["price"] if (lq and lq.get("price")) else s["close"]
+    chg_pct = lq["change_pct"] if (lq and lq.get("change_pct") is not None) else s["change_pct"]
+    return {
+        "ticker": raw["ticker"],
+        "name": raw["name"],
+        "sector": raw["sector"],
+        "source": raw["source"],
+        "close": close_p,
+        "change_pct": chg_pct,
+        "volume": s["volume"],
+        "rvol": s["rvol"],
+        "rsi": s["rsi"],
+        "stoch_k": s["stoch_k"],
+        "stoch_d": s["stoch_d"],
+        "macd_hist": s["macd_hist"],
+        "trend": s["trend"],
+        "score": s["score"],
+        "signal": s["signal"],
+        "signal_id": s["signal_id"],
+        "nearest_support": s["nearest_support"],
+        "nearest_resistance": s["nearest_resistance"],
+        "factors": s.get("factors", {}),
+        "passed": eval_res["passed"],
+        "rule_results": eval_res["rule_results"],
+    }
+
+
 class StockAnalyzerHandler(BaseHTTPRequestHandler):
     def log_message(self, format: str, *args: Any) -> None:
         # Log ringkas
@@ -208,6 +244,72 @@ class StockAnalyzerHandler(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(content)))
         self.end_headers()
         self.wfile.write(content)
+
+    def do_OPTIONS(self) -> None:
+        self.send_response(204)
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "Content-Type")
+        self.end_headers()
+
+    def do_POST(self) -> None:
+        parsed = urlparse(self.path)
+        if parsed.path != "/api/screener/custom":
+            self.send_error(404, "Endpoint tidak ditemukan")
+            return
+
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+            raw_body = self.rfile.read(min(length, 65536)) if length > 0 else b"{}"
+            payload = json.loads(raw_body.decode("utf-8") or "{}")
+        except Exception as exc:
+            self._send_json({"error": f"JSON tidak valid: {exc}"}, status=400)
+            return
+
+        range_key = str(payload.get("range") or "1y").strip()
+        sector_filter = str(payload.get("sector") or "ALL").strip()
+        signal_filter = str(payload.get("signal") or "ALL").strip().upper()
+        rules = payload.get("rules") or []
+        if not isinstance(rules, list):
+            rules = []
+
+        targets = [
+            p for p in IDX_PRESETS
+            if sector_filter == "ALL" or p["sector"].lower() == sector_filter.lower()
+        ]
+
+        all_rows: List[Dict[str, Any]] = []
+        with ThreadPoolExecutor(max_workers=10) as pool:
+            futures = [pool.submit(_custom_screener_item, p, range_key, rules) for p in targets]
+            for fut in as_completed(futures):
+                try:
+                    all_rows.append(fut.result())
+                except Exception:
+                    pass
+
+        matched: List[Dict[str, Any]] = []
+        for r in all_rows:
+            if not r["passed"]:
+                continue
+            if signal_filter == "BULLISH" and r["signal"] not in ("BUY", "STRONG BUY"):
+                continue
+            if signal_filter == "NEUTRAL" and r["signal"] != "NEUTRAL":
+                continue
+            if signal_filter == "BEARISH" and r["signal"] not in ("SELL", "STRONG SELL"):
+                continue
+            matched.append(r)
+
+        matched.sort(key=lambda r: r["score"], reverse=True)
+        live_count = sum(1 for r in all_rows if r["source"] == "yahoo_finance")
+        self._send_json({
+            "range": range_key,
+            "sector": sector_filter,
+            "signal": signal_filter,
+            "total_scanned": len(all_rows),
+            "count": len(matched),
+            "source_summary": "yahoo_finance" if live_count > 0 else "simulated",
+            "items": matched,
+        })
 
     def do_HEAD(self) -> None:
         parsed = urlparse(self.path)

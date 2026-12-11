@@ -1025,6 +1025,124 @@ body {
   color: var(--cyan);
 }
 
+/* Dynamic Filter Builder ala TradingView */
+.small-btn {
+  padding: 5px 10px;
+  font-size: 12px;
+}
+
+.builder-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.builder-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.btn-add-rule {
+  background: rgba(16, 185, 129, 0.14);
+  border: 1px solid rgba(16, 185, 129, 0.45);
+  color: var(--emerald);
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.btn-add-rule:hover {
+  background: rgba(16, 185, 129, 0.24);
+}
+
+.builder-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.builder-empty {
+  background: var(--surface-2);
+  border: 1px dashed var(--border);
+  border-radius: 9px;
+  padding: 13px 16px;
+  font-size: 12.5px;
+  color: var(--muted);
+  text-align: center;
+}
+
+.rule-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 9px 11px;
+}
+
+.rule-row select,
+.rule-row input {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  padding: 6px 8px;
+  font-size: 12.5px;
+  font-family: "Inter", sans-serif;
+}
+
+.rule-row input[type="number"] {
+  width: 68px;
+  font-family: "JetBrains Mono", monospace;
+  text-align: center;
+}
+
+.rule-label {
+  font-size: 11.5px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.rule-params {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  flex: 1;
+}
+
+.btn-remove-rule {
+  background: rgba(244, 63, 94, 0.12);
+  border: 1px solid rgba(244, 63, 94, 0.35);
+  color: var(--rose);
+  border-radius: 6px;
+  width: 28px;
+  height: 28px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  margin-left: auto;
+}
+
+.btn-remove-rule:hover {
+  background: rgba(244, 63, 94, 0.25);
+}
+
+.preset-del {
+  margin-left: 5px;
+  color: var(--rose);
+  font-weight: 700;
+  cursor: pointer;
+}
+
 @media (max-width: 1080px) {
   .factor-groups {
     grid-template-columns: 1fr;
